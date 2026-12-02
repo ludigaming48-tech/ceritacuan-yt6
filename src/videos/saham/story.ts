@@ -27,12 +27,19 @@ const lin = (pts: [number, number][], x: number) => {
 // visible in S1 so the hook shows both worlds at once.
 export const TOWER_AT: V3 = [-14, 0, -20];   // corporate tower (day), ~42 m tall
 export const COIN_AT: V3 = [14, 6, -16];     // glowing coin monument (night + S1 hook)
-export const INVESTOR_HOME: V3 = [-6, 0, 6]; // investor's spot in two-shots
-export const TRADER_HOME: V3 = [6, 0, 6];    // trader's spot in two-shots
+export const INVESTOR_HOME: V3 = [-2.5, 0, 6]; // investor's spot in two-shots (P12: +-6 m
+export const TRADER_HOME: V3 = [2.5, 0, 6];    // never fit a 9:16 frame — +-2.5 m does)
 export const BARRIER_AT: V3 = [-6, 0, -8];   // red barrier (S8), drops like a gate
 export const PEDESTAL_AT: V3 = [0, 0, 0];    // certificate + coin side by side (S14)
-export const GARDEN_TREE: V3 = [-5, 0, 2];   // tended tree (golden garden)
+export const GARDEN_TREE: V3 = [-9, 0, -2]; // tended tree (golden garden, clear of the investor)
 export const FOREST_AT: V3 = [16, 0, 2];     // wild forest centre (golden)
+
+/** investor's walk (S2): from (-7,0) to (-11,-8) over t 4.89..10.02 s — the S2
+ *  cameras track this, and cast.ts stages the walk from the same function. */
+export const investorWalk = (t: number): V3 => {
+  const u = smooth((t - 4.89) / 5.13);
+  return [-7 - 4 * u, 0, 0 - 8 * u];
+};
 
 /** coin centre height over time (S7): rests at 6 m, flies up on "terbang", slams
  *  down on "jatuh" (~30.9 s), stays on the ground after. */
@@ -114,57 +121,66 @@ const zoom = (pos: V3, look: V3, fov: number, k: number, rest: Partial<Cam> = {}
 /** a roll-only move on top of an existing framing */
 const rolled = (s: (f: number) => Shot, roll: number) => (f: number): Shot => ({ ...s(f), roll });
 
-// shot 1 (hook, two worlds): wide 3/4 -> MS -> low-angle
-const S1a = (f: number) => dolly([16, 7, 38], [0, 9, -8], pushK(f, 0, 0.002), { fov: 46 });
-const S1b = (f: number) => dolly([7, 3.5, 22], [0, 4, -4], pushK(f, 30, 0.002), { fov: 42 });
-const S1c = (f: number) => dolly([-2, 1.2, 18], [0, 6, -10], pushK(f, 72, 0.003), { fov: 40, roll: 0.04 });
-// shot 2: investor walks to the tower (side view) -> CU certificate
-const S2a = (f: number) => dolly([2, 2.5, 14], [-8, 2, -6], pushK(f, 147, 0.002), { fov: 42 });
-const S2b = (f: number) => dolly([-4.5, 2.2, -2], [-6.5, 1.3, -6], pushK(f, 237, 0.002), { fov: 32 });
-// shot 3: shield above the tower -> CU shield
-const S3a = (f: number) => dolly([-8, 3, 6], [-12, 12, -18], pushK(f, 301, 0.002), { fov: 40 });
-const S3b = (f: number) => dolly([-11, 14, -2], [-14, 20, -20], pushK(f, 333, 0.002), { fov: 34 });
+// shot 1 (hook, two worlds): establishing wide (tower + coin + both, fov 50 so the
+// 28 m span fits 9:16) -> CUT to investor MS -> CUT to trader MS, low-angle
+const S1a = (f: number) => dolly([0, 10, 55], [0, 10, -12], pushK(f, 0, 0.002), { fov: 50 });
+const S1b = (f: number) => dolly([-2.5, 2.2, 14], [-2.5, 1.5, 6], pushK(f, 30, 0.002), { fov: 38 });
+const S1c = (f: number) => dolly([2.5, 1.0, 14], [2.5, 2.0, 6], pushK(f, 72, 0.003), { fov: 38, roll: 0.04 });
+// shot 2: investor walks to the tower (side view TRACKING him) -> CU certificate in hand
+const S2a = (f: number) => {
+  const [x, , z] = investorWalk(f / FPS);
+  return dolly([x + 6, 2.2, z + 8], [x, 1.4, z], pushK(f, 147, 0.002), { fov: 40 });
+};
+const S2b = (f: number) => {
+  const [x, , z] = investorWalk(f / FPS);
+  return dolly([x + 3, 2.0, z + 5], [x, 1.3, z], pushK(f, 237, 0.002), { fov: 30 });
+};
+// shot 3: investor + tower base, shield entering at the top -> tilt up to the shield CU
+const S3a = (f: number) => dolly([-4, 2, 20], [-12, 8, -16], pushK(f, 301, 0.002), { fov: 44 });
+const S3b = (f: number) => dolly([-14, 22, 6], [-14, 26, -13], pushK(f, 333, 0.002), { fov: 36 });
 // shot 4: night city wide -> MS trader with phone
 const S4a = (f: number) => dolly([20, 8, 30], [4, 6, -14], pushK(f, 432, 0.002), { fov: 46 });
-const S4b = (f: number) => dolly([10, 2.5, 16], [6, 1.6, 6], pushK(f, 497, 0.002), { fov: 38 });
+const S4b = (f: number) => dolly([6, 2.5, 14], [2.5, 1.6, 6], pushK(f, 497, 0.002), { fov: 38 });
 // shot 5: node network wide -> MS trader looking at his phone
 const S5a = (f: number) => dolly([-14, 6, 26], [2, 5, -10], pushK(f, 553, 0.002), { fov: 44 });
-const S5b = (f: number) => dolly([9, 2.2, 14], [6, 1.4, 6], pushK(f, 620, 0.002), { fov: 36 });
+const S5b = (f: number) => dolly([5, 2.2, 12], [2.5, 1.4, 6], pushK(f, 620, 0.002), { fov: 36 });
 // shot 6: macro phone -> wide night (moon + stars)
-const S6a = (f: number) => dolly([7.2, 1.9, 9.5], [6.2, 1.25, 6.2], pushK(f, 719, 0.003), { fov: 30 });
+const S6a = (f: number) => dolly([3.8, 1.9, 9.5], [2.5, 1.25, 6.2], pushK(f, 719, 0.003), { fov: 30 });
 const S6b = (f: number) => dolly([16, 7, 30], [2, 5, -10], pushK(f, 754, 0.002), { fov: 46 });
-// shot 7: MS trader + coin behind -> same framing closer (happy -> scared at the slam)
-const S7a = (f: number) => dolly([9, 2.4, 15], [5, 2.5, -2], pushK(f, 839, 0.002), { fov: 38 });
-const S7b = (f: number) => dolly([8, 2.2, 13], [5.5, 2.2, -1], pushK(f, 900, 0.0025), { fov: 36, roll: 0.03 });
-// shot 8: barrier + investor wide -> CU barrier
-const S8a = (f: number) => dolly([-2, 3, 18], [-6, 3, -6], pushK(f, 974, 0.002), { fov: 42 });
-const S8b = (f: number) => dolly([-4, 3.5, 2], [-6, 2.5, -8], pushK(f, 1039, 0.002), { fov: 34 });
-// shot 9: two-shot, question beat (one framing, slow push-in)
-const S9a = (f: number) => dolly([0, 2.4, 16], [0, 1.6, 6], pushK(f, 1130, 0.0018), { fov: 40 });
+// shot 7: trader under the coin monument (coin flies up, slams down beside him)
+const S7a = (f: number) => dolly([10, 2.6, 6], [11, 2.5, -9], pushK(f, 839, 0.002), { fov: 44 });
+const S7b = (f: number) => dolly([10, 2.4, 4], [11, 2.2, -9], pushK(f, 900, 0.0025), { fov: 44, roll: 0.03 });
+// shot 8: barrier + investor beside it, wide -> CU on the dropped bar
+const S8a = (f: number) => dolly([-7, 3, 14], [-7, 2, -7], pushK(f, 974, 0.002), { fov: 48 });
+const S8b = (f: number) => dolly([-6, 2.5, 13], [-6, 1.5, -8], pushK(f, 1039, 0.002), { fov: 34 });
+// shot 9: two-shot, question beat (one framing, slow push-in) — camera pulled back
+// so BOTH fit 9:16 (half-width 3.3 m at 14 m, characters at +-2.5 m)
+const S9a = (f: number) => dolly([0, 2.6, 20], [0, 1.6, 6], pushK(f, 1130, 0.0018), { fov: 46 });
 // shot 10: golden garden, investor in the sunset -> wide garden
 const S10a = (f: number) => dolly([0, 2.2, 12], [-4, 1.6, 2], pushK(f, 1194, 0.002), { fov: 38 });
 const S10b = (f: number) => dolly([12, 6, 24], [0, 2, 2], pushK(f, 1250, 0.0015), { fov: 46 });
-// shot 11: fenced garden wide -> slow pan to the wild forest
+// shot 11: fenced garden wide -> slow pan to the wild forest (camera pulled south
+// so it looks AT the forest wall instead of standing inside it)
 const S11a = (f: number) => dolly([-10, 5, 22], [-2, 2, 0], pushK(f, 1304, 0.0015), { fov: 44 });
-const S11b = (f: number) => dolly([16, 5, 20], [14, 3, 0], pushK(f, 1400, 0.0015), { fov: 44 });
+const S11b = (f: number) => dolly([14, 7, 30], [14, 3, 2], pushK(f, 1400, 0.0015), { fov: 44 });
 // shot 12: P5 pair — SAME camera position for both halves, subject mirrored
-const S12a = (f: number) => dolly([0, 2.2, 12], [-5, 1.6, 6], pushK(f, 1505, 0.002), { fov: 38 });
-const S12b = (f: number) => dolly([0, 2.2, 12], [5, 1.6, 6], pushK(f, 1580, 0.002), { fov: 38 });
+const S12a = (f: number) => dolly([0, 2.2, 12], [-2.5, 1.6, 6], pushK(f, 1505, 0.002), { fov: 38 });
+const S12b = (f: number) => dolly([0, 2.2, 12], [2.5, 1.6, 6], pushK(f, 1580, 0.002), { fov: 38 });
 // shot 13: two-shot -> closer (trader puts phone away, investor nods)
-const S13a = (f: number) => dolly([0, 2.4, 15], [0, 1.6, 6], pushK(f, 1654, 0.002), { fov: 40 });
-const S13b = (f: number) => dolly([0, 2.2, 13], [0, 1.6, 6], pushK(f, 1700, 0.002), { fov: 38 });
-// shot 14: certificate + coin on the pedestal, MS -> CU
+const S13a = (f: number) => dolly([0, 2.6, 20], [0, 1.6, 6], pushK(f, 1654, 0.002), { fov: 46 });
+const S13b = (f: number) => dolly([0, 2.4, 17], [0, 1.6, 6], pushK(f, 1700, 0.002), { fov: 44 });
+// shot 14: certificate + coin on the pedestal, MS -> CU (look centred between the props)
 const S14a = (f: number) => dolly([4, 3, 14], [0, 1.5, 0], pushK(f, 1774, 0.002), { fov: 42 });
-const S14b = (f: number) => dolly([2, 2, 8], [0, 1.2, 0], pushK(f, 1850, 0.002), { fov: 32 });
+const S14b = (f: number) => dolly([2, 2, 10], [-0.2, 1.2, 0], pushK(f, 1850, 0.002), { fov: 34 });
 // shot 15: two-shot -> crane-out wide
-const S15a = (f: number) => dolly([0, 2.4, 15], [0, 1.6, 6], pushK(f, 1918, 0.002), { fov: 40 });
+const S15a = (f: number) => dolly([0, 2.6, 20], [0, 1.6, 6], pushK(f, 1918, 0.002), { fov: 46 });
 const S15b = (f: number) => dolly([0, 8, 34], [0, 3, 0], pushK(f, 1970, 0.0015), { fov: 46 });
 
 const CAMS: Record<number, Key[]> = {
   1: [
     { f: 0, s: S1a },
-    { f: 30, dur: 37, s: S1b }, // centred on 48, roll into the low angle
-    { f: 72, dur: 32, s: S1c },
+    { f: 30, cut: true, s: S1b }, // CUT to the investor MS (hook: 3 framings, ~1.5 s each)
+    { f: 72, cut: true, s: S1c }, // CUT to the trader MS, low-angle
   ],
   2: [
     { f: 147, s: S2a },
@@ -253,34 +269,34 @@ export const keyEnd = (id: number, f: number) => {
  *  Close-ups focus the eyes / the object (cInf 10-16); wides stay sharp (cInf 0-5). */
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 export const DOF: Dof[] = [
-  { f: 0, cInf: 10, focus: () => [0, 9, -8] },   // hook wide: tower + coin sharp, city soft
-  { f: 30, dur: 37, cInf: 12, focus: () => [0, 4, -4] },
-  { f: 72, dur: 32, cInf: 12, focus: () => [0, 6, -10] },
-  { f: 147, cInf: 8, focus: () => [-8, 2, -6] }, // investor walking
-  { f: 237, cInf: 14, focus: () => [-6.5, 1.3, -6] }, // certificate CU
-  { f: 301, cInf: 8, focus: () => [-12, 12, -18] }, // shield MS
-  { f: 333, dur: 40, cInf: 14, focus: () => [-14, 20, -20] }, // shield CU
+  { f: 0, cInf: 10, focus: () => [0, 10, -12] },   // hook wide: tower + coin sharp, city soft
+  { f: 30, dur: 42, cInf: 12, focus: () => [-2.5, 1.5, 6] }, // investor MS (eyes)
+  { f: 72, dur: 32, cInf: 12, focus: () => [2.5, 1.8, 6] }, // trader MS, low-angle
+  { f: 147, cInf: 8, focus: (f) => { const [x, , z] = investorWalk(f / FPS); return [x, 1.4, z]; } }, // investor walking
+  { f: 237, cInf: 14, focus: (f) => { const [x, , z] = investorWalk(f / FPS); return [x, 1.3, z]; } }, // certificate CU
+  { f: 301, cInf: 8, focus: () => [-12, 8, -16] }, // investor + tower base
+  { f: 333, dur: 40, cInf: 14, focus: () => [-14, 26, -13] }, // shield CU (focus ON the shield plane)
   { f: 432, cInf: 5, focus: () => [4, 6, -14] }, // night wide, mild
-  { f: 497, cInf: 12, focus: () => [6, 1.6, 6] }, // trader MS (eyes)
+  { f: 497, cInf: 12, focus: () => [2.5, 1.6, 6] }, // trader MS (eyes)
   { f: 553, cInf: 6, focus: () => [2, 5, -10] }, // node network
-  { f: 620, dur: 40, cInf: 12, focus: () => [6, 1.4, 6] },
-  { f: 719, cInf: 16, focus: () => [6.2, 1.25, 6.2] }, // macro phone
+  { f: 620, dur: 40, cInf: 12, focus: () => [2.5, 1.4, 6] },
+  { f: 719, cInf: 16, focus: () => [2.5, 1.25, 6.2] }, // macro phone
   { f: 754, cInf: 0 }, // wide night, sharp
-  { f: 839, cInf: 12, focus: () => [5, 2.5, -2] }, // trader + coin
-  { f: 900, dur: 30, cInf: 14, focus: () => [5.5, 2.2, -1] },
-  { f: 974, cInf: 8, focus: () => [-6, 3, -6] }, // barrier wide
-  { f: 1039, cInf: 14, focus: () => [-6, 2.5, -8] }, // barrier CU
+  { f: 839, cInf: 12, focus: () => [11, 2.5, -9] }, // trader + coin monument
+  { f: 900, dur: 30, cInf: 14, focus: () => [11, 2.2, -9] },
+  { f: 974, cInf: 8, focus: () => [-7, 2, -7] }, // barrier wide
+  { f: 1039, cInf: 14, focus: () => [-6, 1.5, -8] }, // barrier CU
   { f: 1130, cInf: 10, focus: () => [0, 1.6, 6] }, // question two-shot
   { f: 1194, cInf: 12, focus: () => [-4, 1.6, 2] }, // garden investor
   { f: 1250, dur: 40, cInf: 5, focus: () => [0, 2, 2] },
   { f: 1304, cInf: 5, focus: () => [-2, 2, 0] }, // garden wide
   { f: 1400, dur: 60, cInf: 5, focus: () => [14, 3, 0] }, // forest pan
-  { f: 1505, cInf: 12, focus: () => [-5, 1.6, 6] }, // P5 investor
-  { f: 1580, cInf: 12, focus: () => [5, 1.6, 6] }, // P5 trader
+  { f: 1505, cInf: 12, focus: () => [-2.5, 1.6, 6] }, // P5 investor
+  { f: 1580, cInf: 12, focus: () => [2.5, 1.6, 6] }, // P5 trader
   { f: 1654, cInf: 10, focus: () => [0, 1.6, 6] }, // two-shot
   { f: 1700, dur: 30, cInf: 12, focus: () => [0, 1.6, 6] },
   { f: 1774, cInf: 10, focus: () => [0, 1.5, 0] }, // pedestal MS
-  { f: 1850, dur: 40, cInf: 14, focus: () => [0, 1.2, 0] }, // props CU
+  { f: 1850, dur: 40, cInf: 14, focus: () => [-0.2, 1.2, 0] }, // props CU
   { f: 1918, cInf: 10, focus: () => [0, 1.6, 6] }, // closing two-shot
   { f: 1970, dur: 55, cInf: 5, focus: () => [0, 3, 0] }, // crane-out
 ];
@@ -300,10 +316,10 @@ export const focusAt = (id: number, f: number): V3 => {
  *  They sit at 0.3-0.5 x the focus distance and cover 10-25 % of one frame edge, never a face. */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number };
 export const FOREGROUND: Fg[] = [
-  // hook (S1): a bush in the bottom-right corner, below the coin side
-  { a: 0, b: 147, kit: "plant_bushDetailed", pos: [13.5, 0, 26], s: 1.4, yaw: 0.4 },
-  // night city (S4): a lantern post in the bottom-left corner
-  { a: 432, b: 553, kit: "lantern", pos: [-2, 0, 20], s: 2.2, yaw: 0 },
-  // golden garden (S10): a bush in the bottom-left corner
-  { a: 1194, b: 1304, kit: "plant_bushDetailed", pos: [-9, 0, 16], s: 1.2, yaw: 0.7 },
+  // hook (S1a wide): a bush in the bottom-right foreground, on the camera axis
+  { a: 0, b: 147, kit: "plant_bushDetailed", pos: [5, 0, 32], s: 1.4, yaw: 0.4 },
+  // night city (S4a wide): a lantern post in the bottom-left foreground
+  { a: 432, b: 553, kit: "lantern", pos: [12, 0, 14], s: 2.2, yaw: 0 },
+  // golden garden (S10a): a bush in the bottom-left foreground
+  { a: 1194, b: 1304, kit: "plant_bushDetailed", pos: [-2, 0, 8], s: 1.2, yaw: 0.7 },
 ];

@@ -13,7 +13,7 @@ import { LIGHTS, LOOK, LightPreset } from "../bridge/lights";
 import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK, noInkFallback } from "../bridge/ink";
 import { Pool, Actor, Fx, sahamStage } from "./cast";
-import { FPS, SHOTS, camAt, coinY, coinFallK, barrierY, smooth, V3, ShotDef, TOWER_AT, COIN_AT, BARRIER_AT, PEDESTAL_AT, GARDEN_TREE, FOREST_AT } from "./story";
+import { FPS, SHOTS, camAt, coinY, coinFallK, barrierY, smooth, V3, ShotDef, TOWER_AT, COIN_AT, BARRIER_AT, PEDESTAL_AT, GARDEN_TREE, FOREST_AT, FOREGROUND } from "./story";
 
 const KENNEY = ["tree_oak", "tree_default", "tree_detailed", "tree_cone", "tree_fat", "plant_bushDetailed", "plant_bush", "lantern", "cart"];
 let kitP: Promise<Kit> | null = null;
@@ -122,6 +122,7 @@ export class SahamWorld {
   private barrierGroup = new THREE.Group();
   private barrierBar: THREE.Mesh;
   private clockGroup = new THREE.Group();
+  private fgs: { o: THREE.Object3D; a: number; b: number }[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
@@ -317,8 +318,8 @@ export class SahamWorld {
         const r = new THREE.Mesh(railGeoZ, M.white); r.position.set(x, y, 4); fence.add(r);
       }
       this.gardenSet.add(fence);
-      // tended tree + flowers inside the fence
-      const tree = kitClone(kit, "tree_oak", 7);
+      // tended tree + flowers inside the fence (small: it must not dwarf the investor)
+      const tree = kitClone(kit, "tree_oak", 4);
       if (tree) { tree.position.set(GARDEN_TREE[0], 0, GARDEN_TREE[2]); this.gardenSet.add(tree); }
       const flowerCols = ["#c0353a", "#ffd60a", "#f7f2df", "#e88bb0", "#ff8c42"];
       const fr = rng(11);
@@ -348,8 +349,9 @@ export class SahamWorld {
     R.add(this.gardenSet);
 
     // ---- red barrier (S8): two posts + striped bar that drops like a gate ----
+    // posts at LOCAL x -3/+3 so the 6.4 m bar spans exactly between them
     {
-      for (const x of [-9, -3]) {
+      for (const x of [-3, 3]) {
         const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.6, 0.3), M.dark);
         post.position.set(x, 1.3, 0); this.barrierGroup.add(post);
       }
@@ -359,6 +361,14 @@ export class SahamWorld {
       this.barrierGroup.position.set(BARRIER_AT[0], 0, BARRIER_AT[2]);
     }
     R.add(this.barrierGroup);
+
+    // ---- foreground framing objects (P7): built once, toggled per frame ----
+    for (const fg of FOREGROUND) {
+      const o = kitClone(kit, fg.kit, fg.s ?? 1);
+      if (!o) continue;
+      o.position.set(...fg.pos); o.rotation.y = fg.yaw ?? 0; o.visible = false;
+      this.fgs.push({ o, a: fg.a, b: fg.b }); R.add(o);
+    }
   }
 
   private shotSun(id: number, s: ShotDef, L: LightPreset) {
@@ -437,6 +447,8 @@ export class SahamWorld {
     this.coinGroup.visible = isNight || id === 1;
     this.barrierGroup.visible = id === 8;
     this.clockGroup.visible = id === 6;
+    // ---- foreground framing objects: inside their frames AND their own shot ----
+    for (const g of this.fgs) g.o.visible = f >= g.a && f < g.b && g.a < s.b && g.b > s.a;
     // ---- coin animation (S7): rises on "terbang", slams down on "jatuh", drifts forward off the pedestal ----
     this.coinDisc.position.set(COIN_AT[0], coinY(t), COIN_AT[2] + 6 * coinFallK(t));
     // ---- barrier drop (S8) ----

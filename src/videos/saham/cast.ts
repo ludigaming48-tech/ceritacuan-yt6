@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { Pen, bodyFront, fxContact, Outfit, Expr, FrontOpts } from "../bridge/toon";
 import { Pool, Actor, Fx, type Place, type FxPlace, type Stage, type CamInfo } from "../bridge/cast";
-import { FPS, SHOTS, INVESTOR_HOME, TRADER_HOME, smooth, clamp01 } from "./story";
+import { FPS, SHOTS, INVESTOR_HOME, TRADER_HOME, investorWalk, clamp01 } from "./story";
 
 export { Pool, Actor, Fx };
 export type { Place, FxPlace, Stage, CamInfo };
@@ -71,9 +71,8 @@ export const sahamStage = (id: number, t: number, cam: CamInfo): Stage => {
       put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "smile", prop: "certificate", headTilt: -0.1 });
       put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "grin", prop: "phone", headTilt: -0.05 });
       break;
-    case 2: { // investor walks to the tower, certificate in hand
-      const u = smooth((t - 4.89) / 5.13);
-      const x = -6 - 5 * u, z = 6 - 14 * u;
+    case 2: { // investor walks to the tower, certificate in hand (tracked by the S2 cameras)
+      const [x, , z] = investorWalk(t);
       put(INV, x, 0, z, { mode: "stroll", phase: q((t * 0.7) % 1, 120), expr: "smile", prop: "certificate" });
       break;
     }
@@ -90,9 +89,11 @@ export const sahamStage = (id: number, t: number, cam: CamInfo): Stage => {
       put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "grin", prop: "phone" });
       break;
     case 7: { // the coin flies up, then slams down: grin -> shock, same framing
+      // the trader stands UNDER the coin monument for this shot (cut from S6),
+      // so the falling coin lands beside him, in frame
       const scared = t >= 30.95;
       const expr: Expr = scared ? "shock" : t >= 30.6 ? "nervous" : "grin";
-      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr, prop: "phone", headTilt: scared ? -0.1 : 0.05 });
+      put(TRD, 10, 0, -6, { mode: "stand", expr, prop: "phone", headTilt: scared ? -0.1 : 0.05 });
       if (scared) {
         // dizzy stars circling the trader's head
         for (let n = 0; n < 3; n++) {
@@ -107,8 +108,8 @@ export const sahamStage = (id: number, t: number, cam: CamInfo): Stage => {
       }
       break;
     }
-    case 8: // the red barrier drops like a gate; the investor stays calm
-      put(INV, -6, 0, -2, { mode: "stand", expr: "smile", prop: "certificate" });
+    case 8: // the red barrier drops like a gate; the investor stays calm beside it
+      put(INV, -10, 0, -5, { mode: "stand", expr: "smile", prop: "certificate" });
       break;
     case 9: // "mana yang lebih baik?" — both, listening, same framing
       put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "neutral", prop: "certificate" });
@@ -119,12 +120,12 @@ export const sahamStage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     case 11: // fenced garden (investor) -> wild forest (trader, no fence, phone in hand)
       put(INV, -4, 0, 2, { mode: "stand", expr: "smile", prop: "certificate" });
-      put(TRD, 16, 0, 4, { mode: "stand", expr: "nervous", prop: "phone" });
+      put(TRD, 14, 0, 6, { mode: "stand", expr: "nervous", prop: "phone" });
       break;
     case 12: { // P5 pair, same camera: calm investor + certificate vs tense trader + coin
       const second = t >= 1580 / 30; // S12b cut frame — the subject must switch exactly with the camera
-      if (!second) put(INV, -5, 0, 6, { mode: "stand", expr: "smile", prop: "certificate" });
-      else put(TRD, 5, 0, 6, { mode: "stand", expr: "nervous", prop: "coin", headTilt: 0.05 });
+      if (!second) put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "smile", prop: "certificate" });
+      else put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "nervous", prop: "coin", headTilt: 0.05 });
       break;
     }
     case 13: { // trader puts the phone away and nods; investor smiles
