@@ -1,5 +1,8 @@
 node_modules/
 remotion-tmp/
 out/
+work/
+*.wav
+*.mp4
 .DS_Store
 *.log

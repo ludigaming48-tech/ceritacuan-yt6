@@ -12,7 +12,7 @@ export type LightPreset = {
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
   bias: number; normalBias: number;
 };
-export const LIGHTS: Record<"day" | "golden", LightPreset> = {
+export const LIGHTS: Record<"day" | "night" | "golden", LightPreset> = {
   day: {
     az: 75, el: 48,
     lit: [1.58, 1.5, 1.33], shade: [0.3, 0.29, 0.36], lift: [0.05, 0.06, 0.11], lambert: 0.35, sideK: 0.84, term: 0.2,
@@ -31,6 +31,16 @@ export const LIGHTS: Record<"day" | "golden", LightPreset> = {
     sunCol: "#ffab5e", sunI: 5.5, sky: "#d8b0b8", ground: "#8a6a60", hemiI: 0.5,
     bias: -0.0006, normalBias: 0.03,
   },
+  night: {
+    // moonlight: cool blue-white, low and to the side; dim overall so the glowing coin + node cubes carry the frame
+    az: 40, el: 25,
+    lit: [0.55, 0.65, 0.95], shade: [0.10, 0.10, 0.18], lift: [0.03, 0.04, 0.09], lambert: 0.35, sideK: 0.8, term: 0.15,
+    charTint: [0.75, 0.82, 1.0], charShade: 0.7, charGrad: 0.08, bodyGrad: 0.2, sideTint: [0.7, 0.75, 0.95],
+    blob: [0.25, 0.25, 0.35], actorShadow: false,
+    top: "#0d1b3d", hor: "#2c3e6e", skyCurve: [0.0, 0.3, 0.5], fog: "#1a2a52", fogNear: 25, fogFar: 260, sunDisc: "#f4f0d8",
+    sunCol: "#cdd8ff", sunI: 1.2, sky: "#1a2a52", ground: "#1e2436", hemiI: 0.3,
+    bias: -0.00025, normalBias: 0.015,
+  },
 };
 
 /** world-only look per light (sky stops by elevation in degrees, river colours, cloud palette). All colours are
@@ -42,7 +52,7 @@ export type WorldLook = {
   sat: number;                                                // shade.ts uSat: world albedo saturation (1 = as painted)
   cloud: { lit: string; mid: string; shade: string };
 };
-export const LOOK: Record<"day" | "golden", WorldLook> = {
+export const LOOK: Record<"day" | "night" | "golden", WorldLook> = {
   day: {
     // depth.md 2.2: horizon #9fb6e6 just above the skyline, upper sky #5e93d9 at ~20 deg (grade: frame top #5997e2)
     sky: { c: ["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e: [0, 3, 8, 16, 40] },
@@ -59,5 +69,13 @@ export const LOOK: Record<"day" | "golden", WorldLook> = {
     cloud: { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" },
     bounce: [0.04, 0.02, 0.0],
     sat: 1.1,
+  },
+  night: {
+    // deep indigo night: dusk-blue horizon fading to near-black at the top; the moon disc + glowing props light the scene
+    sky: { c: ["#2c3e6e", "#24345f", "#1a2a52", "#101d42", "#0a1430"], e: [0, 3, 8, 16, 40] },
+    water: { near: "#12233f", mid: "#0e1c33", far: "#0a1526", crest: "#2a4a7a", trough: "#060d1c", glint: "#cdd8ff", shade: [0.3, 0.35, 0.5] },
+    cloud: { lit: "#8fa3cc", mid: "#5a6d9c", shade: "#2c3a5e" },
+    bounce: [0, 0, 0.02],
+    sat: 0.9,
   },
 };

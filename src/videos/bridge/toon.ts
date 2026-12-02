@@ -17,7 +17,7 @@ export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
-  build?: Build;
+  build?: Build; tie?: string; // tie: necktie colour (drawn over the shirt, inside the torso clip)
 };
 type P2 = [number, number];
 
@@ -423,8 +423,11 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
-/** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number];
+/** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck).
+ *  phone: held up in the front hand, screen glowing (Trader). certificate: a cream
+ *  paper with a gold seal, held down in the left hand (Investor). coin: a gold disc
+ *  held up in the front hand (Trader, S12). */
+export type Prop = null | "icecream" | "shako" | "phone" | "certificate" | "coin" | ["hammer", number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -523,6 +526,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "icecream") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
+    } else if (prop === "phone") {
+      // held up toward the face, like the ice-cream hand, so the trader looks at it
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.32 * HH]], front: true });
+    } else if (prop === "coin") {
+      // gold disc held up toward the face, like the phone hand
+      const S = sh(1);
+      arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.32 * HH]], front: true });
     } else if (Array.isArray(prop)) {
       const S = sh(1), k = clamp(prop[1], 0, 1);
       const E = lerp2([tcx + 1.1 * T.a + 10 * u, S[1] - 0.15 * HH], [tcx + 1.2 * T.a + 10 * u, S[1] + 0.3 * HH], k);
@@ -565,6 +576,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
         p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
       }
+      if (o.tie) {
+        // white shirt collar + necktie over the buttons (knot at the chin, point mid-torso)
+        const kx = tcx + 2 * u * facing;
+        p.poly([[kx - 9 * u, chin + 0.02 * HH], [kx, chin + 0.09 * HH], [kx + 9 * u, chin + 0.02 * HH]], WHITE, 1.2 * u);
+        p.poly([[kx - 4.5 * u, chin + 0.08 * HH], [kx + 4.5 * u, chin + 0.08 * HH], [kx + 6 * u, chin + 0.3 * HH],
+          [kx, chin + 0.62 * HH], [kx - 6 * u, chin + 0.3 * HH]], o.tie, 1.6 * u);
+      }
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
@@ -576,6 +594,16 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     if (prop === "icecream") {
       p.poly([[hx - 8 * u, hy - 12 * u], [hx + 8 * u, hy - 12 * u], [hx, hy + 7 * u]], "#e0a35a", 1.8 * u);
       p.ell(hx, hy - 19 * u, 11 * u, 10 * u, "#f7c6d9", 2.2 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "phone") {
+      // dark handset with a glowing screen, held up near the face
+      p.poly([[hx - 7 * u, hy - 16 * u], [hx + 7 * u, hy - 16 * u], [hx + 7 * u, hy + 14 * u], [hx - 7 * u, hy + 14 * u]], "#23262e", 2 * u);
+      p.poly([[hx - 4.5 * u, hy - 12 * u], [hx + 4.5 * u, hy - 12 * u], [hx + 4.5 * u, hy + 10 * u], [hx - 4.5 * u, hy + 10 * u]], "#9fd8ff", 1 * u);
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "coin") {
+      // gold disc held up near the face
+      p.ell(hx, hy - 2 * u, 13 * u, 13 * u, "#d9a441", 2.2 * u);
+      p.ell(hx, hy - 2 * u, 8 * u, 8 * u, "#f2c14e", 1.2 * u);
       p.dot(hx, hy, 5.5 * u);
     } else if (Array.isArray(prop)) {
       const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));
@@ -589,6 +617,16 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const [hx, hy] = arms[0].pts[2];
     p.poly([[hx - 14 * u, hy + 3 * u], [hx + 14 * u, hy + 3 * u], [hx + 16 * u, hy + 30 * u], [hx - 16 * u, hy + 30 * u]], "#3a3d47", 2.2 * u);
     p.ell(hx, hy + 31 * u, 3.5 * u, 3.5 * u, "#2b7a4b", 1.5 * u);
+    p.dot(hx, hy, 5.5 * u);
+  }
+  if (prop === "certificate") { // cream paper held down in the left hand
+    const [hx, hy] = arms[0].pts[2];
+    const w = 20 * u, h = 26 * u;
+    p.poly([[hx - w, hy + 2 * u], [hx + w, hy + 2 * u], [hx + w, hy + 2 * u + 2 * h], [hx - w, hy + 2 * u + 2 * h]], "#f7f2df", 2 * u);
+    // tiny building pictogram (roof + body, no text) + gold seal
+    p.poly([[hx - 10 * u, hy + 12 * u], [hx, hy + 4 * u], [hx + 10 * u, hy + 12 * u]], "#c0353a", 1.2 * u);
+    p.poly([[hx - 8 * u, hy + 12 * u], [hx + 8 * u, hy + 12 * u], [hx + 8 * u, hy + 30 * u], [hx - 8 * u, hy + 30 * u]], "#2f3a5c", 1.2 * u);
+    p.ell(hx + 11 * u, hy + 2 * u + 2 * h - 7 * u, 4 * u, 4 * u, "#d9a441", 1.5 * u);
     p.dot(hx, hy, 5.5 * u);
   }
   // ---- head: rotates with the body, plus its own tilt about the chin ----
