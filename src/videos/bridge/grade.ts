@@ -174,13 +174,15 @@ export const GRADE_NIGHT2: GradeParams = {
   tintS: [0.025, 0.0], tintM: [0.01, 0], tintH: [0.01, 0.002],
   vig: [0.15, 0.42],
 };
-export const GRADES: Record<"day" | "night" | "golden", GradeParams> = { day: GRADE_DAY2, night: GRADE_NIGHT2, golden: GRADE_GOLDEN2 };
+// dusk memakai grade golden (belum ada fit khusus dusk; senja api sehangat golden,
+// hanya lebih dalam — aproksimasi yang dicatat, bukan fit terukur).
+export const GRADES: Record<"day" | "night" | "golden" | "dusk", GradeParams> = { day: GRADE_DAY2, night: GRADE_NIGHT2, golden: GRADE_GOLDEN2, dusk: GRADE_GOLDEN2 };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<"day" | "night" | "golden", number> = { day: 1, night: 1, golden: 1 };
+export const GRADE_STRENGTH: Record<"day" | "night" | "golden" | "dusk", number> = { day: 1, night: 1, golden: 1, dusk: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
-export function gradeFor(fx: GradeEffect, light: "day" | "night" | "golden") {
+export function gradeFor(fx: GradeEffect, light: "day" | "night" | "golden" | "dusk") {
   const tag = fx as unknown as { _light?: string };
   if (tag._light !== light) { fx.set(GRADES[light]); tag._light = light; }
   fx.amount = GRADE_STRENGTH[light];

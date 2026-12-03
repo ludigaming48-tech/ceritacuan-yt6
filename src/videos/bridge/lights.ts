@@ -12,7 +12,7 @@ export type LightPreset = {
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
   bias: number; normalBias: number;
 };
-export const LIGHTS: Record<"day" | "night" | "golden", LightPreset> = {
+export const LIGHTS: Record<"day" | "night" | "golden" | "dusk", LightPreset> = {
   day: {
     az: 75, el: 48,
     lit: [1.58, 1.5, 1.33], shade: [0.3, 0.29, 0.36], lift: [0.05, 0.06, 0.11], lambert: 0.35, sideK: 0.84, term: 0.2,
@@ -41,6 +41,17 @@ export const LIGHTS: Record<"day" | "night" | "golden", LightPreset> = {
     sunCol: "#cdd8ff", sunI: 1.2, sky: "#1a2a52", ground: "#1e2436", hemiI: 0.3,
     bias: -0.00025, normalBias: 0.015,
   },
+  dusk: {
+    // B7 (FOMO S6, klimaks jebakan): senja api — matahari sangat rendah di depan,
+    // lit oranye kuat, bayangan ungu dalam; satu-satunya preset dengan api di langit
+    az: 10, el: 5,
+    lit: [1.6, 0.55, 0.25], shade: [0.12, 0.08, 0.25], lift: [0.05, 0.03, 0.12], lambert: 0.35, sideK: 0.82, term: 0.07,
+    charTint: [1.0, 0.72, 0.5], charShade: 0.88, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.8, 0.7, 0.95],
+    blob: [0.7, 0.6, 0.85], actorShadow: true,
+    top: "#3a2060", hor: "#ff8a5c", skyCurve: [0.05, 0.6, 1.0], fog: "#d86a6a", fogNear: 50, fogFar: 380, sunDisc: "#ff9a5c",
+    sunCol: "#ff7a3c", sunI: 5.0, sky: "#7a4a6a", ground: "#5a3a50", hemiI: 0.45,
+    bias: -0.0006, normalBias: 0.03,
+  },
 };
 
 /** world-only look per light (sky stops by elevation in degrees, river colours, cloud palette). All colours are
@@ -52,7 +63,7 @@ export type WorldLook = {
   sat: number;                                                // shade.ts uSat: world albedo saturation (1 = as painted)
   cloud: { lit: string; mid: string; shade: string };
 };
-export const LOOK: Record<"day" | "night" | "golden", WorldLook> = {
+export const LOOK: Record<"day" | "night" | "golden" | "dusk", WorldLook> = {
   day: {
     // depth.md 2.2: horizon #9fb6e6 just above the skyline, upper sky #5e93d9 at ~20 deg (grade: frame top #5997e2)
     sky: { c: ["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e: [0, 3, 8, 16, 40] },
@@ -77,5 +88,13 @@ export const LOOK: Record<"day" | "night" | "golden", WorldLook> = {
     cloud: { lit: "#8fa3cc", mid: "#5a6d9c", shade: "#2c3a5e" },
     bounce: [0, 0, 0.02],
     sat: 0.9,
+  },
+  dusk: {
+    // B7: senja api — oranye menyala di horizon, magenta di tengah, ungu pekat di atas
+    sky: { c: ["#ff9a5c", "#f76a5e", "#c44a7a", "#6a3a7a", "#2a1a4a"], e: [0, 4, 10, 20, 40] },
+    water: { near: "#3a1a3a", mid: "#5a2a4a", far: "#c44a5a", crest: "#ff9a6a", trough: "#1a0e26", glint: "#ffd2a0", shade: [0.42, 0.4, 0.6] },
+    cloud: { lit: "#ffb08a", mid: "#e0705a", shade: "#7a4a6a" },
+    bounce: [0.05, 0.02, 0.0],
+    sat: 1.1,
   },
 };
