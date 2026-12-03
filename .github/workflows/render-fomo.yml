@@ -6,9 +6,11 @@
 #   - Komposisi FomoShort, script scripts/render-frames-fomo.mjs
 #     (swangle + disable-dev-shm-usage; DPR via inputProps {post:{dpr}}).
 #   - Test = 10 frame hook (0-9, validasi pipeline render-frames-fomo.mjs + DPR)
-#     + 27 frame P12 probes (1 frame/shot + ujung push-in + momen kunci, script
-#     scripts/render-probes-fomo.mjs) — GERBANG P12: full render HANYA bila
-#     frame test + probes lolos checklist C1–C10 (STUDY-YT6 §6).
+#     + 84 frame v1.3 probes (strip 1fps: f0,30,...,2010 = 68 frame + 16 frame
+#     kunci: flash f158, kick f774/f1155, ujung push-in v1.2; script
+#     scripts/render-probes-fomo.mjs) — GERBANG v1.3: strip 1fps membuktikan
+#     gerak (strict action% >=35%, G2) + frame lolos C1–C10; full render
+#     HANYA bila strip + probes lolos (parent yang trigger full).
 #   - Full = 13 job paralel, rentang genap ~156 frame (total 2025 frame).
 #   - Output = frame JPEG per chunk (bukan mp4); mux + audio dilakukan
 #     lokal dengan voice-fomo.wav + mix (67,5 dtk).
@@ -42,7 +44,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = 10 frame hook + 27 frame P12 probes (gerbang sebelum full); full = 13 rentang paralel, 2025 frame"
+        description: "test = 10 frame hook + 84 frame v1.3 probes (strip 1fps 68 + kunci 16, gerbang sebelum full); full = 13 rentang paralel, 2025 frame"
         required: true
         default: test
         type: choice
@@ -79,12 +81,11 @@ permissions:
   contents: read
 
 jobs:
-  # ---- Mode test: 1 job, frame 0-9 (hook trader + HP) + 27 frame P12 probes ----
-  # P12 probes: 1 frame/shot + ujung push-in + momen kunci (flash f158 "turun",
-  # kick f774 "panik", kick f1155 "berhenti") + v1.1: f340 (S2b) + f950 (S7b).
-  # S1: 0,158,185 | S2: 200,340 | S3: 350,470 | S4: 480 | S5: 610,735 | S6: 750,774,820,900
-  # S7: 910,950 | S8: 1000 | S9: 1100,1155,1190 | S10: 1200 | S11: 1360 | S12: 1530
-  # S13: 1690 | S14: 1780 | S15: 1930,2020. Full render HANYA bila semua lolos C1–C10.
+  # ---- Mode test: 1 job, frame 0-9 (hook trader + HP) + 84 frame v1.3 probes ----
+  # v1.3 probes = strip 1fps (f0,30,...,2010 = 68 frame, bukti gerak G2) +
+  # 16 frame kunci: flash f158 "turun", kick f774 "panik", kick f1155 "berhenti",
+  # ujung push-in f185/340/470/735/820/900/910/950/1190/1360/1690/1780/1930/2020.
+  # Full render HANYA bila strip + probes lolos (parent trigger full).
   test:
     if: inputs.mode == 'test'
     runs-on: ubuntu-24.04
@@ -124,7 +125,7 @@ jobs:
           PROPS='{}'
           if [ "${{ inputs.dpr }}" = "0.5" ]; then PROPS='{"post":{"dpr":0.5}}'; fi
           echo "props: $PROPS"
-          node scripts/render-probes-fomo.mjs out/fomo/probes "0,158,185,200,340,350,470,480,610,735,750,774,820,900,910,950,1000,1100,1155,1190,1200,1360,1530,1690,1780,1930,2020" "$PROPS"
+          node scripts/render-probes-fomo.mjs out/fomo/probes "0,30,60,90,120,150,158,180,185,210,240,270,300,330,340,360,390,420,450,470,480,510,540,570,600,630,660,690,720,735,750,774,780,810,820,840,870,900,910,930,950,960,990,1020,1050,1080,1110,1140,1155,1170,1190,1200,1230,1260,1290,1320,1350,1360,1380,1410,1440,1470,1500,1530,1560,1590,1620,1650,1680,1690,1710,1740,1770,1780,1800,1830,1860,1890,1920,1930,1950,1980,2010,2020" "$PROPS"
       - uses: actions/upload-artifact@v4
         with:
           name: fomo-test

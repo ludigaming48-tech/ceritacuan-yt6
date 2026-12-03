@@ -521,8 +521,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const G = lerp2(R0, R1, 0.1);
       arms.push({ pts: [sh(1), [tcx + 1.12 * T.a + 5 * u, sh(1)[1] + 0.45 * HH], G], front: false });
     } else if (wave !== undefined) {
-      const S = sh(1);
-      arms.push({ pts: [S, [tcx + 1.1 * T.a + 10 * u + 3 * u * wave, S[1] - 0.22 * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wave, S[1] - 0.6 * HH]], front: false });
+      // v1.3 (FOMO): the arm RISES with wave — wave=0 hangs at the hip, wave=1
+      // is the old raised pose (identical endpoints). Before this, wave only
+      // swept the hand sideways, so an arm "raise" was a 1-frame pop.
+      const S = sh(1), wv = clamp(wave, 0, 1);
+      arms.push({ pts: [S, [tcx + 1.1 * T.a + 10 * u + 3 * u * wv, S[1] + (0.48 - 0.7 * wv) * HH], [tcx + 1.18 * T.a + 16 * u + 12 * u * wv, S[1] + (1.04 - 1.64 * wv) * HH]], front: false });
     } else if (prop === "icecream") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });

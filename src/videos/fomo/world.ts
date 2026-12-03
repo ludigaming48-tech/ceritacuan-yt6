@@ -230,7 +230,11 @@ export class FomoWorld {
     M.goldBright = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 2.2, 0.9) });
     M.nodeGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 1.6, 2.4) });
     M.windowGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.2, 0.6) });
-    for (const [m, r] of [[M.cobble, 7], [M.grass, 45], [M.stoneDark, 7]] as const) {
+    // v1.3 (B3 — penyebab tepi v1.2 cuma 1,11%): repeat LAMA stoneDark/cobble = 7
+    // di atas bidang 220 m -> 1 tile ~31 m, 1 batu ~9 m lebar = praktis DATAR
+    // pada skala frame. stoneDark/cobble 7 -> 28 (tile ~7,9 m, batu ~2,2 m),
+    // grass 45 -> 72 (tile ~3,1 m). Pola #59 (tekstur painterly), BUKAN salin kode.
+    for (const [m, r] of [[M.cobble, 28], [M.grass, 72], [M.stoneDark, 28]] as const) {
       const mm = m as THREE.MeshLambertMaterial;
       if (mm.map) { mm.map.wrapS = mm.map.wrapT = THREE.RepeatWrapping; mm.map.repeat.set(r, r); }
     }
