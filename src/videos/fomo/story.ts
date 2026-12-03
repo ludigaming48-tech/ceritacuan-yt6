@@ -307,13 +307,11 @@ export const focusAt = (id: number, f: number): V3 => {
 
 /** near framing objects: visible while a <= f < b; kit = a GLB name accepted by build.ts prop().
  *  They sit at 0.3-0.5 x the focus distance and cover 10-25 % of one frame edge, never a face.
- *  FOMO keeps ONE safe entry (S12 garden bush, mirrored from saham S10a which passed
- *  P12): ECU/macro shots have no ground foreground — a bush there would sit below
- *  the frame. Density in the night shots comes from the plaza floor props instead. */
+ *  FOMO keeps NO foreground entry: the S12 bush geometry cannot work for the S12a
+ *  camera (2.5,2.2,14)->(2.5,1.5,6) — in 9:16 a ground object 2-3 m ahead must sit
+ *  within ~0.4 m of the axis, i.e. dead-centre over the trader's legs (v1 [4.5,0,10]
+ *  and v1.1 [0.9,0,13.7] were both out of frame; the f1530 still is byte-identical
+ *  in both versions). Foreground in this video comes from the garden fence in the
+ *  S15b crane-out + the coin pedestal / barrier instead. */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number };
-export const FOREGROUND: Fg[] = [
-  // golden garden (S12a): a bush in the bottom-right foreground — position
-  // computed for the S12a camera (0,2.6,16)->(2.5,1.6,6): 2.5 m ahead of the
-  // camera, 0.3 m right of the axis (v1 [4.5,0,10] was 4.5 m off-axis = out of frame)
-  { a: 1525, b: 1600, kit: "plant_bushDetailed", pos: [0.9, 0, 13.7], s: 1.5, yaw: 0.7 },
-];
+export const FOREGROUND: Fg[] = [];

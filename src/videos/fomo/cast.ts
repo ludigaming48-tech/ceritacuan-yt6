@@ -121,8 +121,10 @@ export const fomoStage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 9: // "berhenti" — trader stops, hand raised, RELIEF_OPEN
-      // the hand rises ON the word (38.514 s) — v1 had it up from the shot start (f1100)
-      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "relief_open", prop: "phone", wave: 0.6 * Math.min(1, Math.max(0, (t - 38.3) / 0.3)) });
+      // the hand rises ON the word (38.514 s): wave must be ABSENT before 38.3 s —
+      // toon.ts draws the arm raised whenever `wave` is defined, even wave=0
+      // (v1.1 gated the VALUE but not the prop, so the arm was half-up at f1100)
+      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "relief_open", prop: "phone", wave: t >= 38.3 ? 0.6 * Math.min(1, (t - 38.3) / 0.3) : undefined });
       break;
     case 10: // step 2: the barrier is the LIMIT — investor calm beside it, trader behind the line
       // trader at (-5,0,-2): v1 (-2.5,0,-2) was 4.5 m right of the S10a axis = out of frame
