@@ -115,8 +115,8 @@ const rolled = (s: (f: number) => Shot, roll: number) => (f: number): Shot => ({
 
 // shot 1 (hook, night): ECU phone+face -> CUT CU face -> CUT wider, low-angle
 const S1a = (f: number) => dolly([3.2, 1.9, 9.0], [2.5, 1.3, 6.0], pushK(f, 0, 0.003), { fov: 28 });
-const S1b = (f: number) => dolly([2.5, 1.8, 10.5], [2.5, 1.7, 6], pushK(f, 63, 0.003), { fov: 34, roll: 0.03 });
-const S1c = (f: number) => dolly([4, 2.5, 14], [2.5, 1.5, 6], pushK(f, 126, 0.002), { fov: 40 });
+const S1b = (f: number) => dolly([2.5, 1.8, 10.5], [2.5, 1.7, 6], pushK(f, 63, 0.002), { fov: 34, roll: 0.03 }); // v1.3.1: push lebih pelan (S1b kini sampai f150, wajah tidak >~36%)
+const S1c = (f: number) => dolly([4, 2.5, 14], [2.5, 1.5, 6], pushK(f, 150, 0.002), { fov: 40 }); // v1.3.1: cut f126 -> f150 — recoil f140-150 terjadi di CU S1b
 // shot 2: two-shot, "Itu namanya FOMO." -> closer
 const S2a = (f: number) => dolly([0, 2.6, 20], [0, 1.6, 6], pushK(f, 190, 0.0018), { fov: 46 });
 const S2b = (f: number) => dolly([0, 2.4, 17], [0, 1.6, 6], pushK(f, 270, 0.002), { fov: 44 });
@@ -137,10 +137,10 @@ const S5b = (f: number) => {
 // (characters at (7,0,-1.5) + (10,0,-4): camera moved LEFT + fov 44 so the investor
 // is NOT half-cut at the left edge — v1 S6a cut him at f750/f774)
 const S6a = (f: number) => dolly([5.5, 2.6, 7], [8.0, 1.6, -2.5], pushK(f, 741, 0.002), { fov: 44, roll: 0.06 });
-const S6b = (f: number) => dolly([8.5, 0.9, 2], [10, 1.9, -4], pushK(f, 820, 0.003), { fov: 26, roll: 0.08 }); // v1.3: ditarik mundur (wajah ~45% -> ~33%, di bawah plafon 35%)
+const S6b = (f: number) => dolly([8.5, 0.9, 2], [9.1, 1.9, -3.1], pushK(f, 820, 0.003), { fov: 26, roll: 0.08 }); // v1.3.1: look mengikuti Trader yang mundur ke (9.1,0,-3.1) — v1.3 look (10,1.9,-4) membingkai tembok pedestal
 // shot 7: investor + certificate MS -> CU certificate
 const S7a = (f: number) => dolly([-2.5, 2.2, 12], [-2.5, 1.5, 6], pushK(f, 904, 0.002), { fov: 38 });
-const S7b = (f: number) => dolly([-1, 2.0, 9], [-1.2, 1.4, 6], pushK(f, 950, 0.002), { fov: 30 }); // v1.3: look mengikuti Investor yang berjalan ke -1.2
+const S7b = (f: number) => dolly([-1, 2.0, 9], [-2.5 + 1.3 * smooth((f - 935) / 45), 1.4, 6], pushK(f, 950, 0.002), { fov: 30 }); // v1.3.1: look MENGIKUTI Investor yang berjalan ke -1.2 — v1.3 look statis (-1.2) membingkai rumput kosong di f950-975
 // shot 8: two-shot (step 1) -> CU trader nodding
 // S8a raised to y=4.0 + look up so the near garden fence (z=16, 4 m ahead) falls
 // BELOW the frame — v1 had its blurred post+rails crossing the bottom (f1000)
@@ -154,7 +154,7 @@ const S9b = (f: number) => dolly([2.5, 1.9, 10], [2.5, 1.7, 6], pushK(f, 1140, 0
 // the garden tree. Fix: trader moved to (-5,0,-2) (cast.ts), tree moved to
 // (-13,0,-7), camera re-aimed at the (-10..-5) pair.
 const S10a = (f: number) => dolly([-7.5, 3, 13], [-7.5, 1.5, -3], pushK(f, 1193, 0.002), { fov: 48 });
-const S10b = (f: number) => dolly([-5, 1.9, 2.5], [-5.3, 1.5, -3], pushK(f, 1270, 0.002), { fov: 30 }); // v1.3: CU pada Trader yang berhenti di garis (bukan pada bar saja)
+const S10b = (f: number) => dolly([-5, 1.9, 1.8], [-5.3, 1.5, -3], pushK(f, 1270, 0.002), { fov: 30 }); // v1.3.1: kamera 0.7 m lebih dekat (wajah ~19% -> ~21%)
 // shot 11 (night, sleep): trader under the moon + clock -> closer
 // v1 S11a was a steep dive from y=7: trader a dot, floor filled the frame, no
 // moon/clock. Fix: medium high-angle (y=3.2) so the trader fills ~60% + the
@@ -176,7 +176,7 @@ const CAMS: Record<number, Key[]> = {
   1: [
     { f: 0, s: S1a },
     { f: 63, cut: true, s: S1b }, // CUT to the face CU
-    { f: 126, cut: true, s: S1c }, // CUT wider for the "turun" crash + flash
+    { f: 150, cut: true, s: S1c }, // CUT wider for the "turun" crash + flash (v1.3.1: f126 -> f150, recoil di CU dulu)
   ],
   2: [
     { f: 190, s: S2a },
@@ -264,7 +264,7 @@ export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) =
 export const DOF: Dof[] = [
   { f: 0, cInf: 14, focus: () => [2.5, 1.5, 6] },    // ECU face
   { f: 63, cInf: 14, focus: () => [2.5, 1.7, 6] },   // CU face
-  { f: 126, cInf: 10, focus: () => [2.5, 1.5, 6.5] },  // wider hook (v1.3: trader mundur ke z=6.9)
+  { f: 150, cInf: 10, focus: () => [2.5, 1.5, 6.5] },  // wider hook (v1.3: trader mundur ke z=6.9; v1.3.1: cut pindah ke f150)
   { f: 190, cInf: 10, focus: () => [0, 1.6, 6] },    // two-shot
   { f: 270, cInf: 12, focus: () => [0, 1.6, 6] },
   { f: 345, cInf: 10, focus: () => [1.5, 1.6, 5.8] }, // chat + phone
@@ -274,9 +274,9 @@ export const DOF: Dof[] = [
   { f: 601, cInf: 5, focus: () => [2, 5, -10] },     // plaza wide
   { f: 680, cInf: 12, focus: (f) => { const [x, , z] = traderWalk(f / FPS); return [x, 1.4, z]; } }, // walking trader
   { f: 741, cInf: 12, focus: () => [8.5, 1.6, -2.5] }, // dusk hold-back
-  { f: 820, cInf: 14, focus: () => [10, 1.9, -4] },  // low-angle macro face
+  { f: 820, cInf: 14, focus: () => [9.1, 1.9, -3.1] },  // low-angle macro face (v1.3.1: fokus mengikuti Trader yang mundur)
   { f: 904, cInf: 12, focus: () => [-2.5, 1.5, 6] }, // investor + certificate
-  { f: 950, cInf: 14, focus: () => [-1.2, 1.4, 6] }, // certificate CU (v1.3: investor berjalan ke -1.2)
+  { f: 950, cInf: 14, focus: (f) => [-2.5 + 1.3 * smooth((f - 935) / 45), 1.4, 6] }, // certificate CU (v1.3.1: fokus MENGIKUTI Investor yang berjalan)
   { f: 998, cInf: 10, focus: () => [0, 1.6, 6] },    // two-shot step 1
   { f: 1040, cInf: 12, focus: () => [2.5, 1.5, 6] }, // trader menulis (v1.3: fokus di antara wajah + sertifikat)
   { f: 1090, cInf: 12, focus: () => [2.5, 1.5, 6] }, // trader stops

@@ -119,10 +119,12 @@ export const fomoStage = (id: number, t: number, cam: CamInfo): Stage => {
       put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: f < 425 ? "dazed" : "shock", prop: "phone", headTilt: -0.1 + 0.25 * l, tilt: 0.2 * l });
       break;
     }
-    case 4: { // MELANGKAH MAJU — 2 langkah ke kamera on "cuma" (f496); phase berakhir 3.0 (netral) di f541
+    case 4: { // MELANGKAH MAJU — 2 langkah ke kamera on "cuma" (f496); phase berakhir 3.0 (netral) di f541; lalu MENUNDUK mendekat (settle) f541-560
       const w = seg(496, 541);
       const walking = f >= 496 && f < 541;
-      put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2] - 1.6 * w, { mode: walking ? "stroll" : "stand", phase: q(((f - 496) / 15) % 1, 120), expr: "stern", prop: "certificate", headTilt: f > 540 ? 0.08 : 0, tilt: 0.06 * w });
+      const settle = seg(541, 560);
+      const nod4 = f >= 541 ? 0.05 * Math.sin((f - 541) * 0.4) * (1 - seg(570, 585)) : 0;
+      put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2] - 1.6 * w, { mode: walking ? "stroll" : "stand", phase: q(((f - 496) / 15) % 1, 120), expr: "stern", prop: "certificate", headTilt: (f > 540 ? 0.08 : 0) + nod4, tilt: 0.06 * w + 0.09 * settle });
       break;
     }
     case 5: { // BERJALAN ke koin (tracking) — kepala menunduk ke HP, menengadah ke koin di ujung
@@ -159,10 +161,12 @@ export const fomoStage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 8: { // MENULIS — Trader pegang sertifikat, menunduk + kepala mengangguk-menulis on "tulis" (f1022)
+      // v1.3.1: anggukan diperbesar (0.05 -> 0.12) + goyangan badan — di v1.3 bob terlalu halus untuk terbaca di strip 1fps
       const bow = seg(1022, 1040);
-      const bobW = 0.05 * Math.sin((f - 1040) * 0.35) * bow * (1 - seg(1066, 1080));
+      const bobW = 0.12 * Math.sin((f - 1040) * 0.35) * bow * (1 - seg(1066, 1080));
+      const swayW = 0.04 * Math.sin((f - 1040) * 0.35 + 1.2) * bow * (1 - seg(1066, 1080));
       put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "smile", prop: "certificate" });
-      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "neutral", prop: "certificate", headTilt: 0.3 * bow + bobW, tilt: 0.1 * bow });
+      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "neutral", prop: "certificate", headTilt: 0.3 * bow + bobW, tilt: 0.1 * bow + swayW });
       break;
     }
     case 9: { // MENGANGKAT TANGAN (isyarat berhenti) on "berhenti" (f1155); sertifikat tetap di tangan kiri
@@ -171,12 +175,13 @@ export const fomoStage = (id: number, t: number, cam: CamInfo): Stage => {
       put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "relief_open", prop: "certificate", wave: f >= 1155 ? wv : undefined });
       break;
     }
-    case 10: { // MELANGKAH KE GARIS + MENGANGKAT TANGAN — jalan ke garis batas on "batas" (f1234), berhenti + angkat tangan
+    case 10: { // MELANGKAH KE GARIS + MENGANGKAT TANGAN — jalan ke garis batas on "batas" (f1234), berhenti + angkat tangan + angguk tegas
       const wk = seg(1234, 1279);
       const walking = f >= 1234 && f < 1279;
       const raise = f < 1279 ? undefined : (f < 1295 ? 0.7 * seg(1279, 1295) : 0.7 + 0.15 * Math.sin((f - 1295) * 0.4));
+      const nod10 = f >= 1295 ? 0.06 * Math.sin((f - 1295) * 0.5) * (1 - seg(1330, 1345)) : 0;
       put(INV, -10, 0, -5, { mode: "stand", expr: "smile", prop: "certificate" });
-      put(TRD, -5 - 0.2 * wk, 0, -2 - 1.0 * wk, { mode: walking ? "stroll" : "stand", phase: q(((f - 1234) / 15) % 1, 120), expr: "neutral", prop: "certificate", wave: raise });
+      put(TRD, -5 - 0.2 * wk, 0, -2 - 1.0 * wk, { mode: walking ? "stroll" : "stand", phase: q(((f - 1234) / 15) % 1, 120), expr: "neutral", prop: "certificate", wave: raise, headTilt: nod10 });
       break;
     }
     case 11: { // DUDUK + TERTIDUR — kepala menunduk perlahan (f1353-1440) + napas, lalu TERBANGUN on "kepala dingin" (f1477)
