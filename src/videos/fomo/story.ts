@@ -33,9 +33,9 @@ export const INVESTOR_HOME: V3 = [-2.5, 0, 6];
 export const TRADER_HOME: V3 = [2.5, 0, 6];
 export const BARRIER_AT: V3 = [-6, 0, -8];   // red barrier (S10): stands at 1.2 m as the LIMIT line
 export const PEDESTAL_AT: V3 = [0, 0, 0];
-export const GARDEN_TREE: V3 = [-9, 0, -2];
+export const GARDEN_TREE: V3 = [-13, 0, -7]; // moved out of the S10 sightline (was [-9,0,-2]: covered the investor in S10a)
 export const FOREST_AT: V3 = [16, 0, 2];
-export const CHAT_AT: V3 = [0.3, 2.0, 5.5];  // chat-bubble pictogram group (S3 only)
+export const CHAT_AT: V3 = [0.5, 2.0, 5.5];  // chat-bubble pictogram group (S3 only) — centred so the 2.0 m plane fits the S3a frame
 
 /** trader's walk (S5): from his home (2.5,0,6) toward the coin (10,0,-6),
  *  t 20.03..24.70 s — the S5 cameras track this, cast.ts stages it too. */
@@ -121,7 +121,8 @@ const S1c = (f: number) => dolly([4, 2.5, 14], [2.5, 1.5, 6], pushK(f, 126, 0.00
 const S2a = (f: number) => dolly([0, 2.6, 20], [0, 1.6, 6], pushK(f, 190, 0.0018), { fov: 46 });
 const S2b = (f: number) => dolly([0, 2.4, 17], [0, 1.6, 6], pushK(f, 270, 0.002), { fov: 44 });
 // shot 3: chat bubbles + phone (wide) -> macro phone
-const S3a = (f: number) => dolly([1.5, 2.4, 13], [1.5, 1.6, 5.8], pushK(f, 345, 0.002), { fov: 40 });
+// S3a pulled back to z=18 so the 2.0 m chat plane fits whole in 9:16 (was z=13: plane cut at left edge)
+const S3a = (f: number) => dolly([1.5, 2.6, 18], [1.5, 1.6, 5.8], pushK(f, 345, 0.002), { fov: 40 });
 const S3b = (f: number) => dolly([3.8, 1.9, 9.5], [2.5, 1.25, 6.2], pushK(f, 410, 0.003), { fov: 30 });
 // shot 4: investor alone MS -> CU
 const S4a = (f: number) => dolly([-2.5, 2.2, 14], [-2.5, 1.5, 6], pushK(f, 475, 0.002), { fov: 38 });
@@ -133,24 +134,33 @@ const S5b = (f: number) => {
   return dolly([x + 5, 2.2, z + 7], [x, 1.4, z], pushK(f, 680, 0.002), { fov: 38 });
 };
 // shot 6 (dusk climax): hold-back two-shot, tense -> low-angle macro trader face
-// (characters at (7,0,-1.5) + (10,0,-4): camera pulled back so BOTH fit 9:16)
-const S6a = (f: number) => dolly([7, 2.6, 6], [8.5, 1.6, -2.5], pushK(f, 741, 0.002), { fov: 42, roll: 0.06 });
+// (characters at (7,0,-1.5) + (10,0,-4): camera moved LEFT + fov 44 so the investor
+// is NOT half-cut at the left edge — v1 S6a cut him at f750/f774)
+const S6a = (f: number) => dolly([5.5, 2.6, 7], [8.0, 1.6, -2.5], pushK(f, 741, 0.002), { fov: 44, roll: 0.06 });
 const S6b = (f: number) => dolly([9, 0.8, 1], [10, 1.9, -4], pushK(f, 820, 0.003), { fov: 22, roll: 0.08 });
 // shot 7: investor + certificate MS -> CU certificate
 const S7a = (f: number) => dolly([-2.5, 2.2, 12], [-2.5, 1.5, 6], pushK(f, 904, 0.002), { fov: 38 });
 const S7b = (f: number) => dolly([-1, 2.0, 9], [-2.5, 1.3, 6], pushK(f, 950, 0.002), { fov: 30 });
 // shot 8: two-shot (step 1) -> CU trader nodding
-const S8a = (f: number) => dolly([0, 2.6, 20], [0, 1.6, 6], pushK(f, 998, 0.0018), { fov: 46 });
+// S8a raised to y=4.0 + look up so the near garden fence (z=16, 4 m ahead) falls
+// BELOW the frame — v1 had its blurred post+rails crossing the bottom (f1000)
+const S8a = (f: number) => dolly([0, 4.0, 20], [0, 2.6, 6], pushK(f, 998, 0.0018), { fov: 46 });
 const S8b = (f: number) => dolly([2.5, 2.0, 11], [2.5, 1.6, 6], pushK(f, 1040, 0.002), { fov: 34 });
 // shot 9: trader stops, hand up MS -> CU face (relief)
 const S9a = (f: number) => dolly([2.5, 2.2, 12], [2.5, 1.5, 6], pushK(f, 1090, 0.002), { fov: 38 });
 const S9b = (f: number) => dolly([2.5, 1.9, 10], [2.5, 1.7, 6], pushK(f, 1140, 0.002), { fov: 30 });
 // shot 10: barrier wide -> CU on the standing bar (the limit line)
-const S10a = (f: number) => dolly([-7, 3, 14], [-7, 2, -7], pushK(f, 1193, 0.002), { fov: 48 });
-const S10b = (f: number) => dolly([-6, 2.5, 13], [-6, 1.5, -8], pushK(f, 1270, 0.002), { fov: 34 });
-// shot 11 (night, sleep): high-angle wide -> high-angle closer
-const S11a = (f: number) => dolly([2.5, 7, 14], [2.5, 0.5, 6], pushK(f, 1353, 0.0015), { fov: 44 });
-const S11b = (f: number) => dolly([2.5, 5, 11], [2.5, 1.0, 6], pushK(f, 1440, 0.002), { fov: 38 });
+// v1 S10a: trader at (-2.5,0,-2) was OUT of frame right + investor hidden behind
+// the garden tree. Fix: trader moved to (-5,0,-2) (cast.ts), tree moved to
+// (-13,0,-7), camera re-aimed at the (-10..-5) pair.
+const S10a = (f: number) => dolly([-7.5, 3, 13], [-7.5, 1.5, -3], pushK(f, 1193, 0.002), { fov: 48 });
+const S10b = (f: number) => dolly([-5, 2.0, 5], [-6, 1.4, -2], pushK(f, 1270, 0.002), { fov: 38 });
+// shot 11 (night, sleep): trader under the moon + clock -> closer
+// v1 S11a was a steep dive from y=7: trader a dot, floor filled the frame, no
+// moon/clock. Fix: medium high-angle (y=3.2) so the trader fills ~60% + the
+// clock (moved to (1.8,3.2,2) in world.ts) reads top-left.
+const S11a = (f: number) => dolly([3.5, 3.2, 14], [3.0, 1.4, 5], pushK(f, 1353, 0.0015), { fov: 36 });
+const S11b = (f: number) => dolly([3.5, 3.0, 13.5], [2.8, 1.5, 5], pushK(f, 1440, 0.002), { fov: 34 });
 // shot 12: trader relief in the golden garden -> wide garden
 const S12a = (f: number) => dolly([2.5, 2.2, 14], [2.5, 1.5, 6], pushK(f, 1525, 0.002), { fov: 38 });
 const S12b = (f: number) => dolly([12, 6, 24], [0, 2, 2], pushK(f, 1600, 0.0015), { fov: 46 });
@@ -159,7 +169,8 @@ const S13a = (f: number) => dolly([0, 2.2, 12], [2.5, 1.6, 6], pushK(f, 1683, 0.
 // shot 14: P5b — trader calm + certificate, SAME camera as S13
 const S14a = (f: number) => dolly([0, 2.2, 12], [2.5, 1.6, 6], pushK(f, 1772, 0.002), { fov: 38 });
 // shot 15: two-shot -> crane-out wide
-const S15a = (f: number) => dolly([0, 2.6, 20], [0, 1.6, 6], pushK(f, 1925, 0.002), { fov: 46 });
+// S15a raised like S8a (same near-fence blur cross in v1 f1930)
+const S15a = (f: number) => dolly([0, 4.0, 20], [0, 2.6, 6], pushK(f, 1925, 0.002), { fov: 46 });
 const S15b = (f: number) => dolly([0, 8, 34], [0, 3, 0], pushK(f, 1970, 0.0015), { fov: 46 });
 
 const CAMS: Record<number, Key[]> = {
@@ -301,6 +312,8 @@ export const focusAt = (id: number, f: number): V3 => {
  *  the frame. Density in the night shots comes from the plaza floor props instead. */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number };
 export const FOREGROUND: Fg[] = [
-  // golden garden (S12a): a bush in the bottom-right foreground
-  { a: 1525, b: 1600, kit: "plant_bushDetailed", pos: [4.5, 0, 10], s: 1.2, yaw: 0.7 },
+  // golden garden (S12a): a bush in the bottom-right foreground — position
+  // computed for the S12a camera (0,2.6,16)->(2.5,1.6,6): 2.5 m ahead of the
+  // camera, 0.3 m right of the axis (v1 [4.5,0,10] was 4.5 m off-axis = out of frame)
+  { a: 1525, b: 1600, kit: "plant_bushDetailed", pos: [0.9, 0, 13.7], s: 1.5, yaw: 0.7 },
 ];

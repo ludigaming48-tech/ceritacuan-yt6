@@ -302,11 +302,12 @@ export class FomoWorld {
       lg.setAttribute("position", new THREE.BufferAttribute(new Float32Array(lp), 3));
       this.nightSet.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: "#7dd8ff", transparent: true, opacity: 0.6 })));
       // clock pictogram on a pole (S11 — "tidur dulu semalam": time passes)
+      // moved into the S11a frame (was (10,3.6,-4): out of frame from the v1 dive camera)
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.4, 8), M.dark);
-      pole.position.set(10, 1.2, -4); this.clockGroup.add(pole);
+      pole.position.set(1.8, 1.2, 2); this.clockGroup.add(pole);
       const face = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6),
         new THREE.MeshBasicMaterial({ map: clockTex(), transparent: true, fog: false }));
-      face.position.set(10, 3.6, -4); face.layers.set(NOINK); this.clockGroup.add(face);
+      face.position.set(1.8, 3.2, 2); face.scale.setScalar(0.6); face.layers.set(NOINK); this.clockGroup.add(face);
       this.nightSet.add(this.clockGroup);
       // plaza floor props (B3/T1: the night ground is not flat — carts, bushes,
       // lanterns fill the dead space in the wide shots; all clear of the
@@ -410,7 +411,7 @@ export class FomoWorld {
 
     // ---- chat bubbles (S3 only): one billboard plane with the chat pictogram ----
     {
-      const chat = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.25),
+      const chat = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.5),
         new THREE.MeshBasicMaterial({ map: chatTex(), transparent: true, fog: false }));
       chat.layers.set(NOINK);
       this.chatGroup.add(chat);

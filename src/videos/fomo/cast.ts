@@ -76,8 +76,10 @@ export const fomoStage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 2: // "Itu namanya FOMO." — investor calm, trader nervous
-      put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "smile", prop: "certificate", headTilt: -0.1 });
-      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "nervous", prop: "phone", headTilt: -0.05 });
+      // pair pulled to +-1.8 m: at the S2b distance (11 m, fov 44) the +-2.5 m
+      // homes put both centres AT the frame edges (v1 geometry)
+      put(INV, -1.8, 0, 6, { mode: "stand", expr: "smile", prop: "certificate", headTilt: -0.1 });
+      put(TRD, 1.8, 0, 6, { mode: "stand", expr: "nervous", prop: "phone", headTilt: -0.05 });
       break;
     case 3: // group chat: trader DAZED, staring at the bubbles
       put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "dazed", prop: "phone", headTilt: -0.1 });
@@ -119,11 +121,13 @@ export const fomoStage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 9: // "berhenti" — trader stops, hand raised, RELIEF_OPEN
-      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "relief_open", prop: "phone", wave: 0.6 });
+      // the hand rises ON the word (38.514 s) — v1 had it up from the shot start (f1100)
+      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "relief_open", prop: "phone", wave: 0.6 * Math.min(1, Math.max(0, (t - 38.3) / 0.3)) });
       break;
     case 10: // step 2: the barrier is the LIMIT — investor calm beside it, trader behind the line
+      // trader at (-5,0,-2): v1 (-2.5,0,-2) was 4.5 m right of the S10a axis = out of frame
       put(INV, -10, 0, -5, { mode: "stand", expr: "smile", prop: "certificate" });
-      put(TRD, -2.5, 0, -2, { mode: "stand", expr: "neutral", prop: "phone" });
+      put(TRD, -5, 0, -2, { mode: "stand", expr: "neutral", prop: "phone" });
       break;
     case 11: // step 3: sleep — trader eyes closed (smile_closed), phone AWAY, moon above
       put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "smile_closed", headTilt: -0.15 });
