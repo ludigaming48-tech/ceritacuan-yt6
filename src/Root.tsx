@@ -4,11 +4,15 @@ import { BridgeShort, BRIDGE_FRAMES } from "./videos/bridge/Bridge";
 import { PisaShort, PISA_FRAMES } from "./videos/pisa/Pisa";
 import { SahamShort, SAHAM_FRAMES } from "./videos/saham/Saham";
 import { FomoShort, FOMO_FRAMES } from "./videos/fomo/Fomo";
+import { Saham2Short, SAHAM2_FRAMES } from "./videos/saham2/Saham2";
+import { DepositoShort, DEPOSITO_FRAMES } from "./videos/deposito/Deposito";
 export const Root: React.FC = () => (
   <>
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PisaShort" component={PisaShort} durationInFrames={PISA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SahamShort" component={SahamShort} durationInFrames={SAHAM_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FomoShort" component={FomoShort} durationInFrames={FOMO_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="Saham2Short" component={Saham2Short} durationInFrames={SAHAM2_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="DepositoShort" component={DepositoShort} durationInFrames={DEPOSITO_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
