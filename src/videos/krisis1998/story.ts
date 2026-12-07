@@ -179,7 +179,7 @@ const S2b = (f: number) => dolly([-1.2, 2.0, 12.5], [-1.8, 1.5, 5], pushK(f, 290
 const S3a = (f: number) => dolly([0, 2.6, 16], [0, 2.0, 2], pushK(f, 420, 0.0015), { fov: 56 });
 const S3b = (f: number) => dolly([-1.2, 2.2, 13.5], [-0.8, 1.9, 3.5], pushK(f, 480, 0.001), { fov: 42 }); // v1.3: mundur (v1.2 'Rp16.00' + 0 terpotong tipis)
 // shot 4: Investor + tali wide -> CUT crane naik ikuti pesawat
-const S4a = (f: number) => dolly([0, 2.6, 16], [0, 2.0, 2], pushK(f, 538, 0.0015), { fov: 56 });
+const S4a = (f: number) => dolly([0, 2.6, 16], [0, 2.0, 2], pushK(f, 538, 0.0005), { fov: 56 }); // v2 iter2: pushK 0.0015->0.001->0.0005 (iter1 f640 masih Investor ~35% terpotong; butuh +~5% jarak kamera di f640: k=0,950, z~15,3)
 const S4b = (f: number) => dolly([2, 3.0, 14], [4, 3.5, -2], pushK(f, 680, 0.0015), { fov: 50 });
 const S4c = (f: number) => dolly([2, 4.5, 17], [0, 2.2, 4], pushK(f, 700, 0.001), { fov: 56 }); // v1.3: mundur (v1.2 Trader di luar frame)
 // shot 5: pasar wide tracking -> CU kios + papan harga naik
