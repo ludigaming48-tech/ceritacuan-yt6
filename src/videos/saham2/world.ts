@@ -143,8 +143,8 @@ const boardLotTex = () => ctex("boardLot", 640, 256, (g) => {
   g.clearRect(0, 0, 640, 256);
   g.fillStyle = "#8a6a44"; g.fillRect(0, 0, 640, 256);
   g.lineWidth = 10; g.strokeStyle = "#5d4526"; g.strokeRect(8, 8, 624, 240);
-  g.fillStyle = "#f7f2df"; g.font = "bold 72px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("1 LOT = 100 SAHAM", 320, 128);
+  g.fillStyle = "#f7f2df"; g.font = "bold 56px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("1 LOT = 100 SAHAM", 320, 128); // v1.3: 72px overflowed the 640px canvas (17 chars ≈ 680px) — "1" and "M" were clipped in every S10 still; 56px ≈ 552px fits
 });
 // "ARB 7%" board (S11): red board on the barrier
 const boardArbTex = () => ctex("boardArb", 512, 256, (g) => {
