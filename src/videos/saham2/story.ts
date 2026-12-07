@@ -149,7 +149,7 @@ const S2a = (f: number) => dolly([-2.5, 2.2, 11], [-3.0, 1.8, 2], pushK(f, 136, 
 const S2b = (f: number) => dolly([2.5, 2.2, 11], [3.0, 1.8, 2], pushK(f, 200, 0.002), { fov: 40 });
 // shot 3: investor + certificate MS -> CU certificate raised
 const S3a = (f: number) => dolly([-2.5, 2.2, 11], [-2.5, 1.5, 6], pushK(f, 264, 0.002), { fov: 36 });
-const S3b = (f: number) => dolly([-2.5, 2.1, 10], [-2.5, 1.7, 6], pushK(f, 315, 0.0018), { fov: 34 });
+const S3b = (f: number) => dolly([-2.5, 1.9, 11], [-2.5, 1.4, 6], pushK(f, 315, 0.0015), { fov: 36 }); // v1.2: MS, bukan CU — sertifikat dipegang RENDAH di tangan kiri (rig toon.ts:625), harus masuk frame
 // shot 4: investor turns to the OJK/BEI board
 const S4a = (f: number) => dolly([-2.5, 2.2, 11], [-2.5, 1.5, 6], pushK(f, 371, 0.002), { fov: 36 });
 const S4b = (f: number) => dolly([-2.5, 2.2, 10], [-2.5, 1.8, 2], pushK(f, 430, 0.002), { fov: 36 });
@@ -161,7 +161,7 @@ const S6a = (f: number) => dolly([0.5, 2.6, 14], [2, 2.0, 3], pushK(f, 657, 0.00
 const S6b = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.5, 6], pushK(f, 730, 0.002), { fov: 30 });
 // shot 7 (golden REVEAL): investor + scale MS -> CU scale tipping
 const S7a = (f: number) => dolly([0, 2.6, 20], [0, 1.5, 4], pushK(f, 808, 0.002), { fov: 46 });
-const S7b = (f: number) => dolly([0, 2.0, 12], [0, 1.3, 3], pushK(f, 880, 0.002), { fov: 36 });
+const S7b = (f: number) => dolly([0, 2.0, 13], [-0.5, 1.3, 3.5], pushK(f, 880, 0.002), { fov: 36 }); // v1.2: mundur 1 m + look geser kiri — Investor utuh + kedua piringan utuh
 // shot 8 (night 24/7): trader + spinning clock MS -> CU spinning hands
 const S8a = (f: number) => dolly([2.5, 2.4, 11], [1.5, 2.2, 1], pushK(f, 934, 0.002), { fov: 40 });
 const S8b = (f: number) => dolly([0, 3.4, 7], [0, 3.5, -1], pushK(f, 1010, 0.002), { fov: 32 });
@@ -170,7 +170,7 @@ const S9a = (f: number) => dolly([2.5, 2.2, 12], [2.5, 1.5, 6], pushK(f, 1071, 0
 const S9b = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.7, 6], pushK(f, 1140, 0.002), { fov: 30 });
 // shot 10 (golden): trader counting sheets MS -> CU hands + stack
 const S10a = (f: number) => dolly([2.5, 2.2, 12], [2.5, 1.2, 4.5], pushK(f, 1205, 0.002), { fov: 38 });
-const S10b = (f: number) => dolly([2.5, 2.0, 10], [2.5, 1.6, 6], pushK(f, 1270, 0.0015), { fov: 34 });
+const S10b = (f: number) => dolly([2.5, 2.0, 11], [2.5, 1.6, 6], pushK(f, 1270, 0.0015), { fov: 36 }); // v1.2: mundur 1 m + fov 36 — papan LOT utuh di frame
 // shot 11 (dusk CLIMAX): wide barrier + both characters -> CU falling bar
 const S11a = (f: number) => dolly([-6, 3.5, 12], [-6, 1.5, -5], pushK(f, 1327, 0.0018), { fov: 48 });
 const S11b = (f: number) => dolly([-6, 3.0, 10], [-6, 1.0, -5], pushK(f, 1425, 0.002), { fov: 44 });

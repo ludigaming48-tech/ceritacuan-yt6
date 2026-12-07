@@ -182,6 +182,10 @@ export class Saham2World {
   private gateGroup = new THREE.Group();
   private gatePanel!: THREE.Mesh;
   private boardGroup = new THREE.Group();
+  private boardSaham!: THREE.Mesh;
+  private boardKripto!: THREE.Mesh;
+  private boardOjk!: THREE.Mesh;
+  private boardLot!: THREE.Mesh;
   private clockGroup2 = new THREE.Group();
   private hourHand!: THREE.Mesh;
   private minHand!: THREE.Mesh;
@@ -480,10 +484,12 @@ export class Saham2World {
           new THREE.MeshBasicMaterial({ map: tex, transparent: true, fog: false }));
         m.position.set(at[0], at[1], at[2]); m.layers.set(NOINK); this.boardGroup.add(m); return m;
       };
-      mk(boardSahamTex(), 2.6, 3.25, BOARD_SAHAM_AT);
-      mk(boardKriptoTex(), 2.6, 3.25, BOARD_KRIPTO_AT);
-      mk(boardOjkTex(), 2.6, 3.25, BOARD_OJK_AT);
-      mk(boardLotTex(), 3.4, 1.36, BOARD_LOT_AT);
+      // v1.2: boards are toggled PER SHOT (v1 showed all four whenever the group was
+      // visible — the LOT board leaked into S2b and overlapped the kripto board in S10b).
+      this.boardSaham = mk(boardSahamTex(), 2.6, 3.25, BOARD_SAHAM_AT);
+      this.boardKripto = mk(boardKriptoTex(), 2.6, 3.25, BOARD_KRIPTO_AT);
+      this.boardOjk = mk(boardOjkTex(), 2.6, 3.25, BOARD_OJK_AT);
+      this.boardLot = mk(boardLotTex(), 3.4, 1.36, BOARD_LOT_AT);
       this.boardGroup.visible = false;
     }
     R.add(this.boardGroup);
@@ -638,6 +644,12 @@ export class Saham2World {
     this.hookCoinGroup.visible = id === 1;
     this.gateGroup.visible = id === 1;
     this.boardGroup.visible = id === 2 || id === 4 || id === 10;
+    // v1.2: only the boards each shot is ABOUT (S2: saham+kripto; S4: saham+OJK hall;
+    // S10: LOT only — the kripto board used to overlap the LOT board in S10b).
+    this.boardSaham.visible = id === 2 || id === 4;
+    this.boardKripto.visible = id === 2;
+    this.boardOjk.visible = id === 4;
+    this.boardLot.visible = id === 10;
     this.clockGroup2.visible = id === 5 || id === 6 || id === 8 || (id === 13 && f < 1706);
     this.scaleGroup.visible = id === 7;
     this.stackGroup.visible = id === 10;
