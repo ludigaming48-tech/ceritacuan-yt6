@@ -131,7 +131,7 @@ export const saham2Stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 7: { // MENIMBANG timbangan — lean in + raise arm f860-900, reveal "aturan" (f875)
       const lean = seg(860, 900);
-      put(INV, INVESTOR_HOME[0] + 1.0 * lean, 0, INVESTOR_HOME[2] - 1.0 * lean, { mode: lean > 0 && lean < 1 ? "stroll" : "stand", phase: q(((f - 860) / 15) % 1, 120), expr: "smile", prop: "certificate", wave: 0.5 * lean, headTilt: 0.15 * lean });
+      put(INV, INVESTOR_HOME[0] + 1.3 * lean, 0, INVESTOR_HOME[2] - 1.5 * lean, { mode: lean > 0 && lean < 1 ? "stroll" : "stand", phase: q(((f - 860) / 15) % 1, 120), expr: "smile", prop: "certificate", wave: 0.5 * lean, headTilt: 0.15 * lean });
       put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "neutral", prop: "phone", headTilt: 0.15 * lean });
       break;
     }
@@ -163,17 +163,20 @@ export const saham2Stage = (id: number, t: number, cam: CamInfo): Stage => {
     }
     case 12: { // MEMBUNGKUK meraih HP — bend down f1551-1580 ("jatuh" f1551), coin monument falls
       const bend = seg(1551, 1580);
-      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "pained", prop: "phone", headTilt: 0.1 + 0.35 * bend, tilt: 0.25 * bend });
+      // v1.1: Trader stands at the FOOT of the falling coin monument (10,0,-4) so S12a
+      // frames him + the coin together; v1 had him at home (2.5,0,6), out of the S12a frame.
+      put(TRD, 10, 0, -4, { mode: "stand", expr: "pained", prop: "phone", headTilt: 0.1 + 0.35 * bend, tilt: 0.25 * bend });
       put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "stern", prop: "certificate", headTilt: 0.1 * bend });
       break;
     }
     case 13: { // P5 CALLBACK — a (day): Investor WAITS at the clock, calm; b (night): Trader STARES at the phone, panicked
+      // v1.1: characters at x=±0.4 (v1 ±1.0 was OUTSIDE the fov-34 frame — both halves empty).
       if (f < 1706) {
         const tap = 0.03 * Math.sin(f * 0.25); // waiting foot-tap sway
-        put(INV, -1, 0, 6, { mode: "stand", expr: "neutral", prop: "certificate", headTilt: -0.25, tilt: tap });
+        put(INV, -0.4, 0, 6, { mode: "stand", expr: "neutral", prop: "certificate", headTilt: -0.25, tilt: tap });
       } else {
         const tremble = 0.03 * Math.sin(f * 0.8);
-        put(TRD, 1, 0, 6, { mode: "stand", expr: "nervous", prop: "phone", headTilt: 0.3, tilt: tremble });
+        put(TRD, 0.4, 0, 6, { mode: "stand", expr: "nervous", prop: "phone", headTilt: 0.3, tilt: tremble });
       }
       break;
     }

@@ -652,7 +652,9 @@ export class Saham2World {
     this.hookCoinGroup.scale.setScalar(Math.max(0.001, hk));
     this.hookCoinGroup.position.set(HOOK_COIN_AT[0], HOOK_COIN_AT[1] + 0.6 * hk, HOOK_COIN_AT[2]);
     // ---- exchange gate: panel slides shut f60-120 (Investor closes it) ----
-    this.gatePanel.position.x = -1.9 * gateK(f);
+    // v1 bug: px = -1.9*gateK moved the panel AWAY from the opening (open at the end).
+    // v1.1: panel starts parked left (open, px=-4) and slides to centre (closed, px=0).
+    this.gatePanel.position.x = -4.0 * (1 - gateK(f));
     // ---- exchange clock hands: slow sweep S5/S6, fast spin S8 ----
     const hands = clockHands(f);
     this.hourHand.rotation.z = -hands.hour;

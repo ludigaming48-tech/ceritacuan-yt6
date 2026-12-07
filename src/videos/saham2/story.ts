@@ -44,8 +44,8 @@ export const BOARD_KRIPTO_AT: V3 = [4, 2.6, -2]; // "kripto" board (S2b)
 export const BOARD_OJK_AT: V3 = [-2.5, 2.6, -2]; // OJK/BEI board (S4)
 export const CLOCK_AT: V3 = [0, 3.5, -1];    // exchange clock, moving hands (S5/S6/S8/S13a)
 export const SCALE_AT: V3 = [0, 0, 3];       // balance scale (S7 reveal)
-export const STACK_AT: V3 = [2.5, 0, 4];     // stack of 100 sheets (S10)
-export const BOARD_LOT_AT: V3 = [0, 2.6, -2]; // "1 LOT = 100 SAHAM" board (S10)
+export const STACK_AT: V3 = [3.8, 0, 4];     // stack of 100 sheets (S10) — beside the Trader, not behind him
+export const BOARD_LOT_AT: V3 = [2.5, 2.6, -2]; // "1 LOT = 100 SAHAM" board (S10) — on-axis behind the Trader
 export const PEDESTAL_AT: V3 = [0, 0, 0];
 export const GARDEN_TREE: V3 = [-13, 0, -7];
 export const FOREST_AT: V3 = [16, 0, 2];
@@ -143,48 +143,48 @@ const rolled = (s: (f: number) => Shot, roll: number) => (f: number): Shot => ({
 // shot 1 (hook, night): ECU phone+face -> CUT CU face + rising coin -> CUT wide gate closing
 const S1a = (f: number) => dolly([3.2, 1.9, 9.0], [2.5, 1.3, 6.0], pushK(f, 0, 0.003), { fov: 28 });
 const S1b = (f: number) => dolly([2.5, 1.8, 10.5], [2.5, 1.9, 5.6], pushK(f, 45, 0.002), { fov: 32, roll: 0.03 });
-const S1c = (f: number) => dolly([-1, 3.0, 14], [-5, 1.8, -3], pushK(f, 100, 0.0018), { fov: 44 }); // wide: Investor closes the gate (flash f121-124 inside)
+const S1c = (f: number) => dolly([-2.5, 2.4, 11], [-5, 1.6, -3], pushK(f, 100, 0.0018), { fov: 44 }); // wide: Investor closes the gate (flash f121-124 inside)
 // shot 2: two boards — Investor points at the saham board -> Trader points at the kripto board
-const S2a = (f: number) => dolly([-2.5, 2.4, 12], [-3.2, 2.0, 0], pushK(f, 136, 0.002), { fov: 40 });
-const S2b = (f: number) => dolly([2.5, 2.4, 12], [3.2, 2.0, 0], pushK(f, 200, 0.002), { fov: 40 });
+const S2a = (f: number) => dolly([-2.5, 2.2, 11], [-3.0, 1.8, 2], pushK(f, 136, 0.002), { fov: 40 });
+const S2b = (f: number) => dolly([2.5, 2.2, 11], [3.0, 1.8, 2], pushK(f, 200, 0.002), { fov: 40 });
 // shot 3: investor + certificate MS -> CU certificate raised
-const S3a = (f: number) => dolly([-2.5, 2.2, 12], [-2.5, 1.5, 6], pushK(f, 264, 0.002), { fov: 38 });
-const S3b = (f: number) => dolly([-2.5, 2.0, 9], [-2.5, 1.9, 6], pushK(f, 315, 0.003), { fov: 30 });
+const S3a = (f: number) => dolly([-2.5, 2.2, 11], [-2.5, 1.5, 6], pushK(f, 264, 0.002), { fov: 36 });
+const S3b = (f: number) => dolly([-2.5, 2.1, 10], [-2.5, 1.7, 6], pushK(f, 315, 0.0018), { fov: 34 });
 // shot 4: investor turns to the OJK/BEI board
-const S4a = (f: number) => dolly([-2.5, 2.2, 12], [-2.5, 1.5, 6], pushK(f, 371, 0.002), { fov: 38 });
-const S4b = (f: number) => dolly([-1.5, 2.4, 10], [-2.5, 2.4, -1], pushK(f, 430, 0.002), { fov: 36 });
+const S4a = (f: number) => dolly([-2.5, 2.2, 11], [-2.5, 1.5, 6], pushK(f, 371, 0.002), { fov: 36 });
+const S4b = (f: number) => dolly([-2.5, 2.2, 10], [-2.5, 1.8, 2], pushK(f, 430, 0.002), { fov: 36 });
 // shot 5: investor + exchange clock MS -> CU clock (hands 09:00 -> 12:00)
-const S5a = (f: number) => dolly([-1, 2.6, 13], [-1.2, 2.4, 1], pushK(f, 496, 0.002), { fov: 40 });
-const S5b = (f: number) => dolly([0, 3.4, 6], [0, 3.5, -1], pushK(f, 580, 0.002), { fov: 30 });
+const S5a = (f: number) => dolly([-0.5, 2.6, 14], [-2, 2.0, 3], pushK(f, 496, 0.002), { fov: 42 });
+const S5b = (f: number) => dolly([0, 3.4, 7], [0, 3.5, -1], pushK(f, 580, 0.002), { fov: 32 });
 // shot 6: trader + clock (Friday, shorter session) -> CU trader shaking head
-const S6a = (f: number) => dolly([1, 2.6, 13], [1.2, 2.4, 1], pushK(f, 657, 0.002), { fov: 40 });
-const S6b = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.6, 6], pushK(f, 730, 0.002), { fov: 30 });
+const S6a = (f: number) => dolly([0.5, 2.6, 14], [2, 2.0, 3], pushK(f, 657, 0.002), { fov: 42 });
+const S6b = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.5, 6], pushK(f, 730, 0.002), { fov: 30 });
 // shot 7 (golden REVEAL): investor + scale MS -> CU scale tipping
-const S7a = (f: number) => dolly([0, 2.4, 13], [0, 1.4, 3.5], pushK(f, 808, 0.002), { fov: 40 });
-const S7b = (f: number) => dolly([0, 1.9, 8], [0, 1.3, 3], pushK(f, 880, 0.002), { fov: 30 });
+const S7a = (f: number) => dolly([0, 2.6, 20], [0, 1.5, 4], pushK(f, 808, 0.002), { fov: 46 });
+const S7b = (f: number) => dolly([0, 2.0, 12], [0, 1.3, 3], pushK(f, 880, 0.002), { fov: 36 });
 // shot 8 (night 24/7): trader + spinning clock MS -> CU spinning hands
-const S8a = (f: number) => dolly([1.5, 2.8, 13], [1.2, 2.6, 1], pushK(f, 934, 0.002), { fov: 40 });
-const S8b = (f: number) => dolly([0, 3.4, 6], [0, 3.5, -1], pushK(f, 1010, 0.002), { fov: 30 });
+const S8a = (f: number) => dolly([2.5, 2.4, 11], [1.5, 2.2, 1], pushK(f, 934, 0.002), { fov: 40 });
+const S8b = (f: number) => dolly([0, 3.4, 7], [0, 3.5, -1], pushK(f, 1010, 0.002), { fov: 32 });
 // shot 9 (night): trader shakes head at the phone MS -> CU face
 const S9a = (f: number) => dolly([2.5, 2.2, 12], [2.5, 1.5, 6], pushK(f, 1071, 0.002), { fov: 38 });
 const S9b = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.7, 6], pushK(f, 1140, 0.002), { fov: 30 });
 // shot 10 (golden): trader counting sheets MS -> CU hands + stack
 const S10a = (f: number) => dolly([2.5, 2.2, 12], [2.5, 1.2, 4.5], pushK(f, 1205, 0.002), { fov: 38 });
-const S10b = (f: number) => dolly([2.5, 1.6, 8], [2.5, 1.0, 4], pushK(f, 1270, 0.002), { fov: 30 });
+const S10b = (f: number) => dolly([2.5, 2.0, 10], [2.5, 1.6, 6], pushK(f, 1270, 0.0015), { fov: 34 });
 // shot 11 (dusk CLIMAX): wide barrier + both characters -> CU falling bar
-const S11a = (f: number) => dolly([-6, 3.0, 8], [-6, 1.5, -5], pushK(f, 1327, 0.0018), { fov: 48 });
-const S11b = (f: number) => dolly([-6, 2.0, 0], [-6, 1.0, -8], pushK(f, 1425, 0.002), { fov: 30 });
+const S11a = (f: number) => dolly([-6, 3.5, 12], [-6, 1.5, -5], pushK(f, 1327, 0.0018), { fov: 48 });
+const S11b = (f: number) => dolly([-6, 3.0, 10], [-6, 1.0, -5], pushK(f, 1425, 0.002), { fov: 44 });
 // shot 12 (night): trader bends for the fallen phone, coin monument drops -> CU dark phone
-const S12a = (f: number) => dolly([2, 2.5, 14], [8, 3.0, -5], pushK(f, 1497, 0.0018), { fov: 46 });
-const S12b = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.1, 6], pushK(f, 1560, 0.002), { fov: 30 });
+const S12a = (f: number) => dolly([7, 2.5, 4], [11, 2.5, -6], pushK(f, 1497, 0.0018), { fov: 44 });
+const S12b = (f: number) => dolly([10, 1.9, -0.5], [10, 1.1, -4], pushK(f, 1560, 0.002), { fov: 30 });
 // shot 13 (P5 callback): SAME camera both halves — a day (Investor waits at the clock) / b night (Trader stares at the phone)
-const S13a = (f: number) => dolly([0, 2.0, 9.5], [0, 1.6, 6], pushK(f, 1609, 0.002), { fov: 34 });
-const S13b = (f: number) => dolly([0, 2.0, 9.5], [0, 1.6, 6], pushK(f, 1706, 0.002), { fov: 34 });
+const S13a = (f: number) => dolly([0, 2.2, 12], [0, 1.6, 6], pushK(f, 1609, 0.002), { fov: 38 });
+const S13b = (f: number) => dolly([0, 2.2, 12], [0, 1.6, 6], pushK(f, 1706, 0.002), { fov: 38 });
 // shot 14: two-shot writing the plan -> CU nodding + writing
-const S14a = (f: number) => dolly([0, 2.4, 14], [0, 1.5, 6], pushK(f, 1803, 0.002), { fov: 40 });
-const S14b = (f: number) => dolly([0, 2.0, 10], [0.8, 1.5, 6], pushK(f, 1870, 0.002), { fov: 32 });
+const S14a = (f: number) => dolly([0, 2.6, 20], [0, 1.6, 6], pushK(f, 1803, 0.002), { fov: 46 });
+const S14b = (f: number) => dolly([2.5, 2.0, 10], [2.5, 1.5, 6], pushK(f, 1870, 0.002), { fov: 32 });
 // shot 15: two-shot waving -> crane-out morning
-const S15a = (f: number) => dolly([0, 4.0, 20], [0, 2.6, 6], pushK(f, 1925, 0.002), { fov: 46 });
+const S15a = (f: number) => dolly([0, 3.0, 18], [0, 1.8, 6], pushK(f, 1925, 0.002), { fov: 44 });
 const S15b = (f: number) => dolly([0, 8, 34], [0, 3, 0], pushK(f, 1970, 0.0015), { fov: 46 });
 
 const CAMS: Record<number, Key[]> = {
