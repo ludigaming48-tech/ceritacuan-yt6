@@ -1,0 +1,229 @@
+# Render BankRunShort ("BankRun vs Obligasi: Mana yang Lebih Aman?", CeritaCuan #11,
+# 67.9 s, 2037 frames, 1080x1920 @30fps) di GitHub Actions — GRATIS.
+#
+# Adaptasi dari pola render-fomo.yml yang TERBUKTI (video #2, run 47168207548):
+# repo PUBLIK dapat standard runner (4 vCPU / 16 GB) GRATIS dan TANPA BATAS menit.
+#   - Komposisi BankRunShort, script scripts/render-frames-bankrun.mjs
+#     (swangle + disable-dev-shm-usage; DPR via inputProps {post:{dpr}}).
+#   - Test = 10 frame hook (0-9, validasi pipeline render-frames-bankrun.mjs + DPR)
+#     + 103 frame probes (strip 1fps: f0,30,...,2010 = 68 frame + 35 frame
+#     kunci: kick f1336 "aman" + f1621 "meminjami", ORI f829, safe f1665,
+#     Komen f1998, ujung push-in tiap shot; script
+#     scripts/render-probes-bankrun.mjs) — GERBANG: strip 1fps membuktikan
+#     gerak (strict action% >=35%, G2) + frame lolos C1–C10; full render
+#     HANYA bila strip + probes lolos (parent yang trigger full).
+#   - Full = 13 job paralel, rentang genap ~157 frame (total 2037 frame).
+#   - Output = frame JPEG per chunk (bukan mp4); mux + audio dilakukan
+#     lokal dengan voice-bankrun.wav + mix (69,8 dtk).
+#
+# Cara pakai:
+#   1. Push repo ini (termasuk src/videos/bankrun/ + workflow ini) ke main.
+#      CATATAN 7 Des 2026: repo YT7 sedang dimigrasi ke akun GitHub YT7 sendiri
+#      (perintah L 06:31 — tiap lane akun + repo berbeda); workflow ini ikut
+#      repo mana pun yang menampung ceritacuan-yt6. Jangan push ke repo YT6.
+#   2. Tab Actions > "Render BankRunShort chunks" > Run workflow >
+#      mode: test, dpr: 1 — dulu (hook + probes P12).
+#      LIHAT frame 0 di artifact: harus trader ECU + HP menyala,
+#      BUKAN biru polos. Bila blank, ulangi test dengan dpr: 0.5.
+#      Nilai SEMUA frame probes dengan C1–C10 sebelum lanjut.
+#   3. Kalau test lolos, Run workflow > mode: full, dpr: sama seperti test
+#      yang lolos — 13 job paralel, total dinding ~20-30 menit.
+#   4. Download 13 artifact bankrun-c01..c13, gabung jadi 2037 frame,
+#      mux lokal dengan mix.wav jadi video-11-bankrun-yt6-v1.mp4.
+#      KOREKSI 7 Des 2026 ~11:25: self-gate lokal LOLOS (Tahap 0.5 + B1
+#      36,2% + B3 + B4 14 frame emas + caption X1/X2) — GH full BOLEH
+#      dispatch (parent trigger). Kalimat lama "jangan full render" di
+#      bawah ini sudah tidak berlaku (scope masih-tahap-0.5 saat ditulis).
+#
+# 2K (1440x2560, scale 1.3333): sama seperti di atas dengan scale: 1.3333.
+# Repo ini PUBLIC, jadi jatah artifact akun Free 500 MB TIDAK berlaku —
+# frame 1080p total ~590 MB aman di 'all'. Untuk 2K (~770 MB) tetap bisa
+# dipecah gelombang via input chunk_set: 'a' = c01-c07 (0-1098),
+# 'b' = c08-c13 (1884-2036). 'all' = 13 chunk sekaligus.
+#
+# Kualitas: FULL (dpr 1) dulu — di runner Actions ~6 dtk/frame masih murah;
+# job terbesar (161f) ~16 mnt, jauh di bawah timeout 330 mnt.
+# TIDAK ada mining / crypto — ini render video biasa (Remotion + Three.js).
+
+name: Render BankRunShort chunks
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = 10 frame hook + 103 frame probes (strip 1fps 68 + kunci 35, gerbang sebelum full); full = 13 rentang paralel, 2037 frame"
+        required: true
+        default: test
+        type: choice
+        options:
+          - test
+          - full
+      dpr:
+        description: "DPR render three.js: 1 = penuh dulu; 0.5 = cadangan bila frame blank (WebGL context lost)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "0.5"
+      scale:
+        description: "Skala ukuran output: 1 = 1080x1920; 1.3333 = 1440x2560 (2K)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "1.3333"
+      chunk_set:
+        description: "Gelombang chunk mode full: all = 13 chunk (1080p saja); a = c01-c07; b = c08-c13 (2K: jalankan a lalu b, hapus artifact tiap gelombang)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - "all"
+          - "a"
+          - "b"
+
+permissions:
+  contents: read
+
+jobs:
+  # ---- Mode test: 1 job, frame 0-9 (hook trader + HP) + 84 frame v1.3 probes ----
+  # v1.3 probes = strip 1fps (f0,30,...,2010 = 68 frame, bukti gerak G2) +
+  # 16 frame kunci: flash f158 "turun", kick f774 "panik", kick f1155 "berhenti",
+  # ujung push-in f185/340/470/735/820/900/910/950/1190/1360/1690/1780/1930/2020.
+  # Full render HANYA bila strip + probes lolos (parent trigger full).
+  test:
+    if: inputs.mode == 'test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames 0-9
+        env:
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          PROPS='{}'
+          if [ "${{ inputs.dpr }}" = "0.5" ]; then PROPS='{"post":{"dpr":0.5}}'; fi
+          echo "props: $PROPS scale: ${{ inputs.scale }}"
+          node scripts/render-frames-bankrun.mjs out/bankrun/frames-test "0-9" "$PROPS" "${{ inputs.scale }}"
+      - name: Render P12 probe frames
+        env:
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          PROPS='{}'
+          if [ "${{ inputs.dpr }}" = "0.5" ]; then PROPS='{"post":{"dpr":0.5}}'; fi
+          echo "props: $PROPS"
+          node scripts/render-probes-bankrun.mjs out/bankrun/probes "0,30,60,90,120,150,180,210,240,270,300,330,360,390,420,450,480,510,540,570,600,630,660,690,720,750,780,810,840,870,900,930,960,990,1020,1050,1080,1110,1140,1170,1200,1230,1260,1290,1320,1350,1380,1410,1440,1470,1500,1530,1560,1590,1620,1650,1680,1710,1740,1770,1800,1830,1860,1890,1920,1950,1980,2010,63,155,220,236,291,380,440,500,566,650,687,740,787,900,937,965,1004,1050,1099,1147,1200,1237,1330,1370,1440,1523,1580,1639,1720,1790,1803,1870,1937,1990,2030" "$PROPS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bankrun-test
+          path: out/bankrun/frames-test
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bankrun-probes
+          path: out/bankrun/probes
+          retention-days: 5
+
+  # ---- Mode full: 13 job paralel, 2037 frame (0..2036), dua gelombang ----
+  # chunk_set waves keep peak artifact storage down (2K frames total ~770 MB).
+  # 'all' runs every chunk (fine for 1080p on this PUBLIC repo).
+  # Dua job (a/b), bukan satu matrix dengan job-level `if`: konteks `matrix`
+  # TIDAK tersedia di job-level `if` (dispatch 422). Langkah render dibagi
+  # lewat YAML anchor &render_steps / *render_steps.
+  render_a:
+    if: inputs.mode == 'full' && (inputs.chunk_set == 'all' || inputs.chunk_set == 'a')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: "c01"
+            range: "0-156"
+          - chunk: "c02"
+            range: "157-313"
+          - chunk: "c03"
+            range: "314-470"
+          - chunk: "c04"
+            range: "471-627"
+          - chunk: "c05"
+            range: "628-784"
+          - chunk: "c06"
+            range: "785-941"
+          - chunk: "c07"
+            range: "942-1098"
+    steps: &render_steps
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames ${{ matrix.chunk }} (${{ matrix.range }})
+        env:
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          PROPS='{}'
+          if [ "${{ inputs.dpr }}" = "0.5" ]; then PROPS='{"post":{"dpr":0.5}}'; fi
+          echo "props: $PROPS scale: ${{ inputs.scale }}"
+          node scripts/render-frames-bankrun.mjs out/bankrun/frames-${{ matrix.chunk }} "${{ matrix.range }}" "$PROPS" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bankrun-${{ matrix.chunk }}
+          path: out/bankrun/frames-${{ matrix.chunk }}
+          retention-days: 5
+
+  render_b:
+    if: inputs.mode == 'full' && (inputs.chunk_set == 'all' || inputs.chunk_set == 'b')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: "c08"
+            range: "1099-1255"
+          - chunk: "c09"
+            range: "1256-1412"
+          - chunk: "c10"
+            range: "1413-1569"
+          - chunk: "c11"
+            range: "1570-1726"
+          - chunk: "c12"
+            range: "1727-1883"
+          - chunk: "c13"
+            range: "1884-2036"
+    steps: *render_steps
