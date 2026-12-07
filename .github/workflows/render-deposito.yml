@@ -29,8 +29,11 @@
 #   3. Kalau test lolos, Run workflow > mode: full, dpr: sama seperti test
 #      yang lolos — 13 job paralel, total dinding ~20-30 menit.
 #   4. Download 13 artifact deposito-c01..c13, gabung jadi 2095 frame,
-#      mux lokal dengan mix.wav jadi video-11-deposito-yt6-v1.mp4 (HANYA bila L
-#      setuju still — scope tugas ini STILL SAJA, jangan full render).
+#      mux lokal dengan mix.wav jadi video-11-deposito-yt6-v1.mp4.
+#      KOREKSI 7 Des 2026 ~11:25: self-gate lokal LOLOS (Tahap 0.5 + B1
+#      36,2% + B3 + B4 14 frame emas + caption X1/X2) — GH full BOLEH
+#      dispatch (parent trigger). Kalimat lama "jangan full render" di
+#      bawah ini sudah tidak berlaku (scope masih-tahap-0.5 saat ditulis).
 #
 # 2K (1440x2560, scale 1.3333): sama seperti di atas dengan scale: 1.3333.
 # Repo ini PUBLIC, jadi jatah artifact akun Free 500 MB TIDAK berlaku —

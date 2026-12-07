@@ -35,12 +35,14 @@ export const GARDEN_TREE: V3 = [-13, 0, -7];
 export const FOREST_AT: V3 = [16, 0, 2];
 export const CHAT_AT: V3 = [0.5, 2.0, 5.5];  // unused in Deposito (kept for world compat)
 export const TABLE_AT: V3 = [0, 0, 3.2];     // meja 2 amplop (S4)
-export const SAFE_AT: V3 = [-3.2, 0, 2.5];   // brankas kecil (S9)
+export const SAFE_AT: V3 = [-2.4, 0, 2.5];   // brankas kecil (S9) — v1.1: digeser ke dalam
 export const SCALE_AT: V3 = [0, 0, 2.0];     // timbangan raksasa (S8)
 export const CAL_AT: V3 = [0, 2.3, 3.0];     // kalender jatuh tempo, billboard (S5)
-export const CHART_AT: V3 = [3.6, 2.3, 2.0]; // layar grafik naik-turun, billboard (S9)
-export const FLAG_AT: V3 = [4.6, 0, 0];      // bendera negara (S7 kanan)
-export const SHIELD_AT: V3 = [-4.6, 0, 0];   // perisai LPS berdiri (S7 kiri + S2/S3)
+export const CHART_AT: V3 = [2.8, 2.3, 2.0]; // layar grafik naik-turun, billboard (S9) — v1.1: 3.6→2.8
+export const FLAG_AT: V3 = [2.6, 0, 0];      // bendera negara (S7 kanan) — v1.2: 3.0→2.6 (tepi kanan terpotong di v1.1)
+export const SHIELD_AT: V3 = [-3.0, 0, 0];   // perisai LPS berdiri (S7 kiri + S2/S3) — v1.1: -4.6→-3.0
+export const DOOR_AT: V3 = [-0.5, 0, 2.5];  // pintu bank (S2+S3) — v1.2b: +3.4 TAK TERLIHAT di frame mana pun (v1.2 overshoot); -0.5 = tepi kanan S2a/S3a, tak menutupi perisai
+export const BOARD_AT: V3 = [-4.0, 1.6, 3.0]; // papan kosong (S3+S10) — v1.1 BARU
 
 /** tower lean ("goyah", S6): 0 outside S6, ramps 0 -> 0.05 rad during S6 */
 export const towerLeanAt = (f: number) => 0.05 * smooth((f - 1152) / 80) * (1 - smooth((f - 1280) / 30));
@@ -112,39 +114,61 @@ const zoom = (pos: V3, look: V3, fov: number, k: number, rest: Partial<Cam> = {}
 const rolled = (s: (f: number) => Shot, roll: number) => (f: number): Shot => ({ ...s(f), roll });
 
 // shot 1 (hook, night): ECU phone+face -> CUT CU face
-const S1a = (f: number) => dolly([3.2, 1.9, 9.0], [2.5, 1.3, 6.0], pushK(f, 0, 0.003), { fov: 28 });
+// v1.2f (X1): S1a ditarik mundur + naik (z 9.0->10.5, look y 1.3->1.5, fov
+// 28->30) — ECU v1.0 mulut Trader di 63-66% = TEPAT di pita caption,
+// teks menutupi mulut (terverifikasi firsthand hook-cap f67, sama dgn
+// rebuild #1 X1). Target: mulut <=60%, pita 63-70% bersih.
+const S1a = (f: number) => dolly([3.2, 2.0, 10.5], [2.5, 1.5, 6.0], pushK(f, 0, 0.003), { fov: 30 });
 const S1b = (f: number) => dolly([2.5, 1.8, 10.5], [2.5, 1.7, 6], pushK(f, 63, 0.002), { fov: 34, roll: 0.03 });
 // shot 2: investor at the bank door MS -> CU certificate + shield
-const S2a = (f: number) => dolly([-2.5, 2.2, 14], [-2.5, 1.5, 6], pushK(f, 130, 0.002), { fov: 38 });
+// v1.2: fov 44 + z14.5 + look -2.2 (v1.1 fov 48/z16: Investor mungil, langit
+// 60%, pintu menutupi perisai — pintu kini di KANAN +3.4)
+const S2a = (f: number) => dolly([-2.0, 2.2, 14.5], [-2.2, 1.5, 4.5], pushK(f, 130, 0.002), { fov: 44 });
 const S2b = (f: number) => dolly([-2.5, 1.9, 10], [-2.5, 1.6, 6], pushK(f, 290, 0.002), { fov: 30 });
 // shot 3: syarat board MS -> CU (Investor points at the shield stand)
-const S3a = (f: number) => dolly([-3.5, 2.2, 13], [-3.5, 1.5, 3], pushK(f, 460, 0.002), { fov: 38 });
-const S3b = (f: number) => dolly([-3.5, 1.9, 10], [-3.8, 1.6, 2], pushK(f, 540, 0.002), { fov: 30 });
+// v1.2: S3b ditarik mundur + geser kanan (v1.1 kamera menabrak pintu —
+// frame penuh monolit biru, Investor tak ada)
+const S3a = (f: number) => dolly([-3.0, 2.4, 15], [-2.8, 1.6, 4], pushK(f, 460, 0.002), { fov: 46 });
+const S3b = (f: number) => dolly([-2.0, 1.9, 11], [-2.5, 1.6, 5], pushK(f, 540, 0.002), { fov: 30 });
 // shot 4: table with 2 envelopes wide -> CU Investor lifts ORI certificate
-const S4a = (f: number) => dolly([0, 2.6, 15], [0, 1.4, 3.2], pushK(f, 617, 0.0018), { fov: 42 });
-const S4b = (f: number) => dolly([-2.5, 1.9, 10], [-2.5, 1.6, 6], pushK(f, 802, 0.002), { fov: 30 });
+// v1.1: fov 50 + z17 (v1.0 Investor DI LUAR frame, Trader setengah terpotong)
+const S4a = (f: number) => dolly([0, 2.8, 17], [0, 1.5, 4], pushK(f, 617, 0.0018), { fov: 50 });
+const S4b = (f: number) => dolly([-1.8, 1.9, 10], [-1.8, 1.6, 6], pushK(f, 802, 0.002), { fov: 30 });
 // shot 5: calendar wide -> CU on the maturity date
-const S5a = (f: number) => dolly([0, 2.4, 13], [0, 2.2, 3], pushK(f, 968, 0.002), { fov: 38 });
-const S5b = (f: number) => dolly([0, 2.3, 9], [0, 2.3, 3], pushK(f, 1060, 0.003), { fov: 30 });
+// v1.1: fov 48 + z15 + look -1.0 (v1.0 Investor ABSEN); S5b z11.5 fov 34
+// (v1.0 tanggal merah terpotong)
+const S5a = (f: number) => dolly([-1.0, 2.4, 15], [-1.0, 1.9, 4], pushK(f, 968, 0.002), { fov: 48 });
+const S5b = (f: number) => dolly([0, 2.3, 11.5], [0, 2.3, 3], pushK(f, 1060, 0.003), { fov: 34 });
 // shot 6: low-angle leaning tower + Trader -> CU Trader cemas
 const S6a = (f: number) => dolly([2.5, 1.2, 12], [-4, 6, -8], pushK(f, 1152, 0.0018), { fov: 44, roll: 0.06 });
 const S6b = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.6, 6], pushK(f, 1230, 0.003), { fov: 30, roll: 0.04 });
 // shot 7 (REVEAL): wide two-panel shield vs flag -> CU Investor comparing
-const S7a = (f: number) => dolly([0, 2.4, 16], [0, 1.8, 0], pushK(f, 1310, 0.0018), { fov: 46 });
+// v1.1: fov 52 + z18 (v1.0 perisai + bendera TAK ADA di frame, karakter mungil)
+const S7a = (f: number) => dolly([0, 2.6, 18], [0, 1.9, 1], pushK(f, 1310, 0.0018), { fov: 52 });
 const S7b = (f: number) => dolly([-1, 2.0, 10], [-1.5, 1.6, 4], pushK(f, 1420, 0.002), { fov: 32 });
 // shot 8: scale wide (golden) -> CU Investor + scale
-const S8a = (f: number) => dolly([0, 2.6, 15], [0, 1.4, 2], pushK(f, 1515, 0.0018), { fov: 42 });
-const S8b = (f: number) => dolly([-2.5, 1.9, 10], [-1.5, 1.5, 3], pushK(f, 1590, 0.002), { fov: 32 });
+// v1.2e: kamera ditarik keluar + push-in diperlambat (v1.2: push-in 0.0018
+// menyempitkan cakupan ke ±2,13 m di akhir S8a — karakter ±1,8 menempel
+// tepi, f1560 terpotong)
+const S8a = (f: number) => dolly([0, 2.4, 16.5], [0, 1.5, 2.5], pushK(f, 1515, 0.001), { fov: 48 });
+// v1.2c: S8b kamera digeser kiri + fov 40 (v1.2b: kotak timbangan masih
+// tepat di atas kepala Investor — pan x=−1,6 vs Investor x=−1,8 segaris)
+const S8b = (f: number) => dolly([-1.8, 1.9, 12], [-1.8, 1.5, 4], pushK(f, 1590, 0.002), { fov: 40 });
 // shot 9: safe opens wide -> CU chart screen + Trader
-const S9a = (f: number) => dolly([-3.2, 2.2, 11], [-3.2, 1.2, 2.5], pushK(f, 1665, 0.002), { fov: 38 });
-const S9b = (f: number) => dolly([3.6, 2.0, 10], [3.6, 2.0, 2], pushK(f, 1750, 0.002), { fov: 32 });
+// v1.2: S9a look -2.0 (v1.1 Investor setengah terpotong tepi kiri)
+// v1.2e: push-in 0.001 (v1.2: 0.002 — Investor −4,0 hanyut keluar frame
+// di akhir S9a, f1740 hanya selarik lengan)
+const S9a = (f: number) => dolly([-2.4, 2.4, 13], [-2.0, 1.4, 3], pushK(f, 1665, 0.001), { fov: 48 });
+const S9b = (f: number) => dolly([2.8, 2.0, 10], [2.8, 2.0, 2], pushK(f, 1750, 0.002), { fov: 32 });
 // shot 10: Investor + board MS -> CU
-const S10a = (f: number) => dolly([-2.5, 2.2, 13], [-2.5, 1.5, 6], pushK(f, 1859, 0.002), { fov: 38 });
+// v1.1: fov 46 + z15 + look -3.0 (v1.0 papan tak ada di frame)
+const S10a = (f: number) => dolly([-2.8, 2.4, 15], [-3.0, 1.6, 4], pushK(f, 1859, 0.002), { fov: 46 });
 const S10b = (f: number) => dolly([-2.5, 1.9, 10], [-2.5, 1.6, 6], pushK(f, 1930, 0.002), { fov: 30 });
 // shot 11: CTA punch — Trader CU points down
 const S11a = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.5, 6], pushK(f, 1995, 0.004, 0.012), { fov: 30 });
 // shot 12: hero two-shot -> crane-out wide
-const S12a = (f: number) => dolly([0, 4.0, 20], [0, 2.6, 6], pushK(f, 2040, 0.002), { fov: 46 });
+// v1.2: S12a didekatkan (v1.1 karakter ~15% — hero butuh ~20%)
+const S12a = (f: number) => dolly([0, 3.5, 18], [0, 2.2, 6], pushK(f, 2040, 0.002), { fov: 44 });
 const S12b = (f: number) => dolly([0, 8, 34], [0, 3, 0], pushK(f, 2065, 0.0015), { fov: 46 });
 
 const CAMS: Record<number, Key[]> = {
@@ -234,17 +258,17 @@ export const DOF: Dof[] = [
   { f: 460, cInf: 10, focus: () => [-3.5, 1.5, 3] },
   { f: 540, cInf: 14, focus: () => [-3.8, 1.6, 2] },
   { f: 617, cInf: 8, focus: () => [0, 1.4, 3.2] },
-  { f: 802, cInf: 14, focus: () => [-2.5, 1.6, 6] },
-  { f: 968, cInf: 10, focus: () => [0, 2.2, 3] },
+  { f: 802, cInf: 14, focus: () => [-1.8, 1.6, 6] },
+  { f: 968, cInf: 10, focus: () => [-1.0, 1.9, 4] },
   { f: 1060, cInf: 14, focus: () => [0, 2.3, 3] },
   { f: 1152, cInf: 8, focus: () => [-4, 6, -8] },
   { f: 1230, cInf: 14, focus: () => [2.5, 1.6, 6] },
-  { f: 1310, cInf: 8, focus: () => [0, 1.8, 0] },
+  { f: 1310, cInf: 8, focus: () => [0, 1.9, 1] },
   { f: 1420, cInf: 12, focus: () => [-1.5, 1.6, 4] },
-  { f: 1515, cInf: 8, focus: () => [0, 1.4, 2] },
-  { f: 1590, cInf: 12, focus: () => [-1.5, 1.5, 3] },
-  { f: 1665, cInf: 10, focus: () => [-3.2, 1.2, 2.5] },
-  { f: 1750, cInf: 14, focus: () => [3.6, 2.0, 2] },
+  { f: 1515, cInf: 8, focus: () => [0, 1.5, 2.5] },
+  { f: 1590, cInf: 12, focus: () => [-1.8, 1.5, 4] },
+  { f: 1665, cInf: 10, focus: () => [-2.0, 1.4, 3] },
+  { f: 1750, cInf: 14, focus: () => [2.8, 2.0, 2] },
   { f: 1859, cInf: 12, focus: () => [-2.5, 1.5, 6] },
   { f: 1930, cInf: 14, focus: () => [-2.5, 1.6, 6] },
   { f: 1995, cInf: 14, focus: () => [2.5, 1.5, 6] },

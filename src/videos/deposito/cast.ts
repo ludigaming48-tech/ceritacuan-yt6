@@ -105,10 +105,11 @@ export const depositoStage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 4: { // MEMBUNGKUK ke 2 amplop on "obligasi" (f688), lalu MENGANGKAT sertifikat ORI on "ORI" (f829)
+      // v1.1: posisi ke dalam (Investor -1.8 / Trader 1.3) — v1.0 Investor DI LUAR frame
       const bow = seg(688, 715);
       const raise = seg(829, 855);
-      put(TRD, 1.5, 0, 4.5, { mode: "stand", expr: "neutral", prop: "phone", headTilt: 0.05 + 0.25 * bow * (1 - seg(780, 802)), tilt: 0.15 * bow * (1 - seg(780, 802)) });
-      put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "smile", prop: "certificate", wave: f >= 829 ? 0.6 * raise : undefined, headTilt: -0.08 });
+      put(TRD, 1.3, 0, 4.5, { mode: "stand", expr: "neutral", prop: "phone", headTilt: 0.05 + 0.25 * bow * (1 - seg(780, 802)), tilt: 0.15 * bow * (1 - seg(780, 802)) });
+      put(INV, -1.8, 0, INVESTOR_HOME[2], { mode: "stand", expr: "smile", prop: "certificate", wave: f >= 829 ? 0.6 * raise : undefined, headTilt: -0.08 });
       break;
     }
     case 5: { // MENUNJUK kalender on "jatuh tempo" (f1010)
@@ -129,16 +130,21 @@ export const depositoStage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 8: { // MENGGELENG + MENUNJUK timbangan on "meminjami" (f1621, KICK)
+      // v1.2c: Investor −2,6 di S8b (v1.2b: pan timbangan x=−1,6 segaris dgn
+      // Investor x=−1,8 → kotak di atas kepala; cut f1590 sembunyikan lompatan)
+      const invX = f < 1590 ? -1.8 : -2.6;
       const shake = f >= 1590 ? 0.1 * Math.sin((f - 1590) * 0.5) * (1 - seg(1640, 1665)) : 0;
       const raise = seg(1621, 1640);
-      put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "stern", prop: "certificate", headTilt: shake });
-      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2], { mode: "stand", expr: "neutral", prop: "coin", wave: f >= 1621 ? 0.5 * raise : undefined, headTilt: -0.08 });
+      put(INV, invX, 0, INVESTOR_HOME[2], { mode: "stand", expr: "stern", prop: "certificate", headTilt: shake });
+      put(TRD, 1.8, 0, TRADER_HOME[2], { mode: "stand", expr: "neutral", prop: "coin", wave: f >= 1621 ? 0.5 * raise : undefined, headTilt: -0.08 });
       break;
     }
     case 9: { // MEMBUKA brankas (Investor) + MENATAP grafik (Trader) on "cair" (f1677) / "pasar" (f1800)
+      // v1.2e: Investor -3.8 (v1.2 -4.0: tepi kiri −4,25 di luar cakupan
+      // akhir S9a; −3,8 = 1,4 m di kiri brankas, tetap "di samping", bukan di depan)
       const open = seg(1677, 1720);
-      put(INV, -3.2, 0, 4.5, { mode: "stand", expr: "smile", prop: "certificate", wave: f >= 1677 ? 0.5 * open : undefined });
-      put(TRD, 3.6, 0, 4.5, { mode: "stand", expr: f < 1800 ? "neutral" : "relief", prop: "phone", headTilt: -0.15 + 0.1 * seg(1800, 1830) });
+      put(INV, -3.8, 0, 4.0, { mode: "stand", expr: "smile", prop: "certificate", wave: f >= 1677 ? 0.5 * open : undefined });
+      put(TRD, 2.8, 0, 4.5, { mode: "stand", expr: f < 1800 ? "neutral" : "relief", prop: "phone", headTilt: -0.15 + 0.1 * seg(1800, 1830) });
       break;
     }
     case 10: { // MENGANGKAT TANGAN (menunjuk papan) + MENGANGGUK on "pahami" (f1920)
@@ -154,10 +160,12 @@ export const depositoStage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 12: { // MELAMBAI + MELANGKAH MAJU (ke kamera) on "gini" (f2040)
+      // v1.2b: posisi ±1.8 (v1.2 kamera z18: karakter ±2.5 setengah terpotong
+      // di tepi frame; v1.1 z20 utuh tapi mungil ~15%)
       const s = seg(2040, 2060);
       const walking = f >= 2040 && f < 2060;
-      put(INV, INVESTOR_HOME[0], 0, INVESTOR_HOME[2], { mode: "stand", expr: "laugh", wave: 0.5 + 0.5 * Math.sin(t * 8) });
-      put(TRD, TRADER_HOME[0], 0, TRADER_HOME[2] - 0.8 * s, { mode: walking ? "stroll" : "stand", phase: q(((f - 2040) / 11) % 1, 120), expr: "laugh", wave: 0.5 + 0.5 * Math.sin(t * 8 + 1) });
+      put(INV, -1.8, 0, INVESTOR_HOME[2], { mode: "stand", expr: "laugh", wave: 0.5 + 0.5 * Math.sin(t * 8) });
+      put(TRD, 1.8, 0, TRADER_HOME[2] - 0.8 * s, { mode: walking ? "stroll" : "stand", phase: q(((f - 2040) / 11) % 1, 120), expr: "laugh", wave: 0.5 + 0.5 * Math.sin(t * 8 + 1) });
       break;
     }
     default: break;

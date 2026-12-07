@@ -17,7 +17,7 @@ import { LIGHTS, LOOK, LightPreset } from "../bridge/lights";
 import { TONE, CHAR, untone } from "../bridge/shade";
 import { NOINK, noInkFallback } from "../bridge/ink";
 import { Pool, Actor, Fx, depositoStage } from "./cast";
-import { FPS, SHOTS, camAt, smooth, V3, ShotDef, TOWER_AT, COIN_AT, PEDESTAL_AT, GARDEN_TREE, FOREST_AT, FOREGROUND, TABLE_AT, SAFE_AT, SCALE_AT, CAL_AT, CHART_AT, FLAG_AT, SHIELD_AT, towerLeanAt, safeOpenAt, scaleSwayAt } from "./story";
+import { FPS, SHOTS, camAt, smooth, V3, ShotDef, TOWER_AT, COIN_AT, PEDESTAL_AT, GARDEN_TREE, FOREST_AT, FOREGROUND, TABLE_AT, SAFE_AT, SCALE_AT, CAL_AT, CHART_AT, FLAG_AT, SHIELD_AT, DOOR_AT, BOARD_AT, towerLeanAt, safeOpenAt, scaleSwayAt } from "./story";
 
 const KENNEY = ["tree_oak", "tree_default", "tree_detailed", "tree_cone", "tree_fat", "plant_bushDetailed", "plant_bush", "lantern", "cart"];
 let kitP: Promise<Kit> | null = null;
@@ -134,7 +134,9 @@ const envelopeTex = (col: string) => ctex("envDepo" + col.replace("#", ""), 256,
   g.fillStyle = col; g.fillRect(8, 8, 240, 176);
   g.strokeStyle = "#241726"; g.lineWidth = 6; g.strokeRect(8, 8, 240, 176);
   g.beginPath(); g.moveTo(8, 8); g.lineTo(128, 100); g.lineTo(248, 8); g.closePath();
-  g.fillStyle = "rgba(255,255,255,0.25)"; g.fill();
+  // v1.2: flap KREM pekat (v1.1 rgba 0.25 tak terbaca — amplop tampak lempeng gelap)
+  g.fillStyle = "#f7f2df"; g.fill();
+  g.strokeStyle = "#241726"; g.lineWidth = 3; g.stroke();
   g.beginPath(); g.arc(128, 110, 16, 0, Math.PI * 2); g.fillStyle = "#d9a441"; g.fill();
 });
 // calendar pictogram (no text): cream page + header bar + grid, one date circled red
@@ -163,6 +165,25 @@ const flagTex = () => ctex("flagDepo", 256, 160, (g) => {
   g.fillStyle = "#c0353a"; g.fillRect(0, 0, 256, 80);
   g.fillStyle = "#f7f2df"; g.fillRect(0, 80, 256, 80);
   g.strokeStyle = "#241726"; g.lineWidth = 6; g.strokeRect(0, 0, 256, 160);
+});
+// bank door pictogram (no text): dark blue arched door + gold handle + steps
+// v1.2: biru diterangkan + gagang diperbesar (v1.1 monolit gelap, detail tak terbaca)
+const doorTex = () => ctex("doorDepo", 256, 384, (g) => {
+  g.clearRect(0, 0, 256, 384);
+  g.fillStyle = "#3a4a72"; g.fillRect(28, 60, 200, 324);
+  g.beginPath(); g.arc(128, 60, 100, Math.PI, 0); g.fillStyle = "#3a4a72"; g.fill();
+  g.strokeStyle = "#f7f2df"; g.lineWidth = 6; g.strokeRect(28, 60, 200, 324);
+  g.beginPath(); g.arc(128, 60, 100, Math.PI, 0); g.stroke();
+  g.strokeStyle = "#241726"; g.lineWidth = 4; g.strokeRect(28, 60, 200, 324);
+  g.beginPath(); g.arc(196, 240, 22, 0, Math.PI * 2); g.fillStyle = "#d9a441"; g.fill();
+  g.fillStyle = "#8a8f9c"; g.fillRect(8, 340, 240, 20); g.fillRect(0, 364, 256, 20);
+});
+// empty board pictogram (no text): white board + dark frame (text lives in captions)
+const boardTex = () => ctex("boardDepo", 256, 192, (g) => {
+  g.fillStyle = "#f7f2df"; g.fillRect(0, 0, 256, 192);
+  g.strokeStyle = "#241726"; g.lineWidth = 10; g.strokeRect(5, 5, 246, 182);
+  g.strokeStyle = "#8a7f5c"; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(30, 60); g.lineTo(226, 60); g.moveTo(30, 96); g.lineTo(180, 96); g.moveTo(30, 132); g.lineTo(200, 132); g.stroke();
 });
 type Mats = Record<string, THREE.Material>;
 const NIGHT_CLOUD = { lit: "#8fa3cc", mid: "#5a6d9c", shade: "#2c3a5e" };
@@ -196,6 +217,8 @@ export class DepositoWorld {
   private chartGroup = new THREE.Group();
   private flagGroup = new THREE.Group();
   private shieldGroup = new THREE.Group();
+  private doorGroup = new THREE.Group();
+  private boardGroup = new THREE.Group();
   private fgs: { o: THREE.Object3D; a: number; b: number }[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -301,16 +324,9 @@ export class DepositoWorld {
         new THREE.MeshBasicMaterial({ map: shieldTex(), transparent: true, fog: false }));
       shield.position.set(TOWER_AT[0], 26, TOWER_AT[2] + 7.2); shield.layers.set(NOINK);
       this.daySet.add(shield);
-      // pedestal (S14): certificate + coin side by side
-      const ped = new THREE.Group();
-      const stone = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 1.5), M.stone); stone.position.y = 0.6; stone.castShadow = true; stone.receiveShadow = true; ped.add(stone);
-      const cert = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.2),
-        new THREE.MeshBasicMaterial({ map: certTex(), transparent: true, fog: false }));
-      cert.position.set(-0.6, 2.3, -0.2); cert.rotation.x = -0.12; cert.layers.set(NOINK); ped.add(cert);
-      const coin = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.15, 24), M.gold);
-      coin.position.set(0.9, 1.28, 0.2); ped.add(coin);
-      ped.position.set(PEDESTAL_AT[0], 0, PEDESTAL_AT[2]);
-      this.daySet.add(ped);
+      // v1.1: pedestal day-set DIHAPUS — papan sertifikat raksasa + bata + koin
+      // emasnya intruder di semua shot day S2/S3/S4/S5/S7/S9 (bukan bagian
+      // naskah #11); sertifikat ORI dibawa sebagai prop tangan Investor.
       // city backdrop: a few plain blocks with windows, far behind the tower
       for (const [x, z, w, h, d] of [[-42, -42, 12, 18, 12], [-26, -48, 10, 26, 10], [30, -44, 14, 22, 12], [46, -38, 10, 15, 10]] as const) {
         const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.facade);
@@ -452,17 +468,28 @@ export class DepositoWorld {
         leg.position.set(TABLE_AT[0] + dx, 0.48, TABLE_AT[2] + dz); this.tableGroup.add(leg);
       }
       // 2 amplop: kiri biru (PEMERINTAH) / kanan abu (PERUSAHAAN) — dibedakan WARNA, bukan teks
-      const envGeo = new THREE.BoxGeometry(0.85, 0.06, 0.6);
+      // v1.1: dimiringkan ke kamera (rotation.x -0.35) + ditebalkan (0.12) —
+      // v1.0 flap tak terbaca, amplop tampak seperti lempeng gelap
+      const envGeo = new THREE.BoxGeometry(0.85, 0.12, 0.6);
       const envL = new THREE.Mesh(envGeo, new THREE.MeshLambertMaterial({ map: envelopeTex("#2f3a5c") }));
-      envL.position.set(TABLE_AT[0] - 0.7, 1.08, TABLE_AT[2]); envL.rotation.y = 0.15; envL.castShadow = true; this.tableGroup.add(envL);
+      envL.position.set(TABLE_AT[0] - 0.7, 1.1, TABLE_AT[2]); envL.rotation.set(-0.35, 0.15, 0); envL.castShadow = true; this.tableGroup.add(envL);
       const envR = new THREE.Mesh(envGeo, new THREE.MeshLambertMaterial({ map: envelopeTex("#8a8f9c") }));
-      envR.position.set(TABLE_AT[0] + 0.7, 1.08, TABLE_AT[2]); envR.rotation.y = -0.15; envR.castShadow = true; this.tableGroup.add(envR);
+      envR.position.set(TABLE_AT[0] + 0.7, 1.1, TABLE_AT[2]); envR.rotation.set(-0.35, -0.15, 0); envR.castShadow = true; this.tableGroup.add(envR);
     }
     R.add(this.tableGroup);
     // ---- NEW (#11): brankas kecil (S9) — pintu berengsel terbuka saat S9 ----
+    // v1.2: badan BERONGGA (5 panel, depan terbuka) — v1.1 kotak PADAT menelan
+    // tumpukan uang (f1720: interior gelap, uang tak terlihat)
     {
-      const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 1.2), M.stoneDark);
-      body.position.set(SAFE_AT[0], 0.8, SAFE_AT[2]); body.castShadow = true; this.safeGroup.add(body);
+      const shell = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.stoneDark);
+        p.position.set(x, y, z); p.castShadow = true; this.safeGroup.add(p);
+      };
+      shell(1.6, 1.6, 0.1, SAFE_AT[0], 0.8, SAFE_AT[2] - 0.55); // belakang
+      shell(1.6, 0.1, 1.2, SAFE_AT[0], 1.55, SAFE_AT[2]);      // atas
+      shell(1.6, 0.1, 1.2, SAFE_AT[0], 0.05, SAFE_AT[2]);      // bawah
+      shell(0.1, 1.6, 1.2, SAFE_AT[0] - 0.75, 0.8, SAFE_AT[2]); // kiri
+      shell(0.1, 1.6, 1.2, SAFE_AT[0] + 0.75, 0.8, SAFE_AT[2]); // kanan
       const pivot = new THREE.Group();
       pivot.position.set(SAFE_AT[0] - 0.65, 0.8, SAFE_AT[2] + 0.62);
       const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 0.12), M.dark);
@@ -470,11 +497,11 @@ export class DepositoWorld {
       const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 16), M.gold);
       dial.rotation.x = Math.PI / 2; dial.position.set(0.35, 0.1, 0.08); door.add(dial);
       pivot.add(door); this.safeGroup.add(pivot); this.safeDoor = pivot;
-      // tumpukan uang di dalam (terlihat saat pintu terbuka)
+      // tumpukan uang di dalam (terlihat saat pintu terbuka) — emisif + maju 0.15
       for (let i = 0; i < 3; i++) {
         const stack = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.6),
-          new THREE.MeshLambertMaterial({ color: "#7dd87d" }));
-        stack.position.set(SAFE_AT[0], 0.35 + i * 0.14, SAFE_AT[2]); this.safeGroup.add(stack);
+          new THREE.MeshLambertMaterial({ color: "#7dd87d", emissive: "#2a6e2a" }));
+        stack.position.set(SAFE_AT[0], 0.35 + i * 0.14, SAFE_AT[2] + 0.15); this.safeGroup.add(stack);
       }
     }
     R.add(this.safeGroup);
@@ -505,6 +532,11 @@ export class DepositoWorld {
         new THREE.MeshBasicMaterial({ map: calendarTex(), transparent: true, fog: false }));
       cal.layers.set(NOINK); this.calendarGroup.add(cal);
       this.calendarGroup.position.set(CAL_AT[0], CAL_AT[1], CAL_AT[2]);
+      // v1.1: easel legs (pedestal day-set dihapus — kalender tak boleh melayang)
+      for (const dx of [-0.9, 0.9]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.0, 0.1), M.dark);
+        leg.position.set(dx, -1.8, -0.1); this.calendarGroup.add(leg);
+      }
     }
     R.add(this.calendarGroup);
     {
@@ -531,6 +563,26 @@ export class DepositoWorld {
       shield.position.set(SHIELD_AT[0], 2.4, SHIELD_AT[2]); shield.layers.set(NOINK); this.shieldGroup.add(shield);
     }
     R.add(this.shieldGroup);
+    // ---- NEW v1.1 (#11): pintu bank (S2+S3) + papan kosong (S3+S10) ----
+    // v1.2: pintu diperkecil 1.8x2.7 + dipindah kanan (DOOR_AT +3.4)
+    {
+      const door = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 2.7),
+        new THREE.MeshBasicMaterial({ map: doorTex(), transparent: true, fog: false }));
+      door.position.set(DOOR_AT[0], 1.35, DOOR_AT[2]); door.layers.set(NOINK); this.doorGroup.add(door);
+      const step = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.25, 1.0), M.stone);
+      step.position.set(DOOR_AT[0], 0.12, DOOR_AT[2] + 0.4); this.doorGroup.add(step);
+    }
+    R.add(this.doorGroup);
+    {
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.45),
+        new THREE.MeshBasicMaterial({ map: boardTex(), transparent: false, fog: false }));
+      board.position.set(BOARD_AT[0], BOARD_AT[1], BOARD_AT[2]); board.layers.set(NOINK); this.boardGroup.add(board);
+      for (const dx of [-0.8, 0.8]) {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.0, 0.1), M.dark);
+        leg.position.set(BOARD_AT[0] + dx, 0.5, BOARD_AT[2]); this.boardGroup.add(leg);
+      }
+    }
+    R.add(this.boardGroup);
 
     // ---- foreground framing objects (P7): built once, toggled per frame ----
     for (const fg of FOREGROUND) {
@@ -617,7 +669,7 @@ export class DepositoWorld {
     this.nightSet.visible = isNight || isDusk;
     this.gardenSet.visible = s.light === "golden";
     this.coinGroup.visible = isNight || isDusk || id === 1 || id === 9;
-    this.clockGroup.visible = id === 5;
+    this.clockGroup.visible = false; // v1.1: jam disembunyikan total (mengganggu S5)
     this.tableGroup.visible = id === 4;
     this.safeGroup.visible = id === 9;
     this.scaleGroup.visible = id === 8;
@@ -625,6 +677,8 @@ export class DepositoWorld {
     this.chartGroup.visible = id === 9;
     this.flagGroup.visible = id === 7;
     this.shieldGroup.visible = id === 2 || id === 3 || id === 7;
+    this.doorGroup.visible = id === 2 || id === 3;
+    this.boardGroup.visible = id === 3 || id === 10;
     // ---- foreground framing objects: inside their frames AND their own shot ----
     for (const g of this.fgs) g.o.visible = f >= g.a && f < g.b && g.a < s.b && g.b > s.a;
     // ---- coin (DEPOSITO): stands at 6 m ----
