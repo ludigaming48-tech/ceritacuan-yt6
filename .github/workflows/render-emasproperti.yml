@@ -1,0 +1,229 @@
+# Render EmasPropertiShort ("Emas vs Properti: Mana yang Lebih Gampang?", CeritaCuan #15,
+# 71.1 s, 2133 frames, 1080x1920 @30fps) di GitHub Actions — GRATIS.
+#
+# Adaptasi dari pola render-fomo.yml yang TERBUKTI (video #2, run 47168207548):
+# repo PUBLIK dapat standard runner (4 vCPU / 16 GB) GRATIS dan TANPA BATAS menit.
+#   - Komposisi EmasPropertiShort, script scripts/render-frames-emasproperti.mjs
+#     (swangle + disable-dev-shm-usage; DPR via inputProps {post:{dpr}}).
+#   - Test = 10 frame hook (0-9, validasi pipeline render-frames-emasproperti.mjs + DPR)
+#     + 97 frame probes (strip 1fps: f0,30,...,2130 = 72 frame + 25 frame
+#     kunci: cut tiap shot + batas shot + frame akhir f2159;
+#     script scripts/render-probes-emasproperti.mjs) —
+#     GERBANG: strip 1fps membuktikan gerak (strict action% >=35%, G2) +
+#     frame lolos C1–C10; full render HANYA bila strip + probes lolos
+#     (parent yang trigger full).
+#   - Full = 13 job paralel, rentang ~164 frame (total 2133 frame).
+#   - Output = frame JPEG per chunk (bukan mp4); mux + audio dilakukan
+#     lokal dengan voice-emasproperti.wav + mix (64,4 dtk).
+#
+# Cara pakai:
+#   1. Push repo ini (termasuk src/videos/emasproperti/ + workflow ini) ke main.
+#      CATATAN 7 Des 2026: repo YT7 sedang dimigrasi ke akun GitHub YT7 sendiri
+#      (perintah L 06:31 — tiap lane akun + repo berbeda); workflow ini ikut
+#      repo mana pun yang menampung ceritacuan-yt6. Jangan push ke repo YT6.
+#   2. Tab Actions > "Render EmasPropertiShort chunks" > Run workflow >
+#      mode: test, dpr: 1 — dulu (hook + probes P12).
+#      LIHAT frame 0 di artifact: harus trader ECU + HP menyala,
+#      BUKAN biru polos. Bila blank, ulangi test dengan dpr: 0.5.
+#      Nilai SEMUA frame probes dengan C1–C10 sebelum lanjut.
+#   3. Kalau test lolos, Run workflow > mode: full, dpr: sama seperti test
+#      yang lolos — 13 job paralel, total dinding ~20-30 menit.
+#   4. Download 13 artifact emasproperti-c01..c13, gabung jadi 2133 frame,
+#      mux lokal dengan mix.wav jadi video-13-emasproperti-yt6-v1.mp4.
+#      CATATAN: GH full HANYA bila self-gate lokal LOLOS (Tahap 0.5 + B1
+#      strict >=35% + B3 + B4 14 frame emas + C4 dengan caption menyala) —
+#      dispatch oleh koordinator (parent trigger).
+#
+# 2K (1440x2560, scale 1.3333): sama seperti di atas dengan scale: 1.3333.
+# Repo ini PUBLIC, jadi jatah artifact akun Free 500 MB TIDAK berlaku —
+# frame 1080p total ~590 MB aman di 'all'. Untuk 2K (~770 MB) tetap bisa
+# dipecah gelombang via input chunk_set: 'a' = c01-c07 (0-1063),
+# 'b' = c08-c13 (1064-1979). 'all' = 15 chunk sekaligus.
+#
+# Kualitas: FULL (dpr 1) dulu — di runner Actions ~6 dtk/frame masih murah;
+# job terbesar (150f) ~15 mnt, jauh di bawah timeout 330 mnt.
+# TIDAK ada mining / crypto — ini render video biasa (Remotion + Three.js).
+
+name: Render EmasPropertiShort chunks
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = 10 frame hook + 90 frame probes (strip 1fps 72 + kunci 18, gerbang sebelum full); full = 13 rentang paralel, 2133 frame"
+        required: true
+        default: test
+        type: choice
+        options:
+          - test
+          - full
+      dpr:
+        description: "DPR render three.js: 1 = penuh dulu; 0.5 = cadangan bila frame blank (WebGL context lost)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "0.5"
+      scale:
+        description: "Skala ukuran output: 1 = 1080x1920; 1.3333 = 1440x2560 (2K)"
+        required: true
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "1.3333"
+      chunk_set:
+        description: "Gelombang chunk mode full: all = 13 chunk (1080p saja); a = c01-c07; b = c08-c13 (2K: jalankan a lalu b, hapus artifact tiap gelombang)"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - "all"
+          - "a"
+          - "b"
+
+permissions:
+  contents: read
+
+jobs:
+  # ---- Mode test: 1 job, frame 0-9 (hook trader + HP) + 84 frame v1.3 probes ----
+  # v1 probes = strip 1fps (f0,30,...,1920 = 65 frame, bukti gerak G2) +
+  # 25 frame kunci: cut tiap shot (90, 260, 445, 640, 790, 939, 1110, 1240, 1360,
+  # 1500, 1760, 1880), batas shot (188, 335, 556, 712, 845, 1045, 1181, 1286,
+  # 1416, 1568, 1832), puncak tekan tombol f475, frame akhir f2024.
+  # Full render HANYA bila strip + probes lolos (parent trigger full).
+  test:
+    if: inputs.mode == 'test'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames 0-9
+        env:
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          PROPS='{}'
+          if [ "${{ inputs.dpr }}" = "0.5" ]; then PROPS='{"post":{"dpr":0.5}}'; fi
+          echo "props: $PROPS scale: ${{ inputs.scale }}"
+          node scripts/render-frames-emasproperti.mjs out/emasproperti/frames-test "0-9" "$PROPS" "${{ inputs.scale }}"
+      - name: Render P12 probe frames
+        env:
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          PROPS='{}'
+          if [ "${{ inputs.dpr }}" = "0.5" ]; then PROPS='{"post":{"dpr":0.5}}'; fi
+          echo "props: $PROPS"
+          node scripts/render-probes-emasproperti.mjs out/emasproperti/probes "0,30,60,90,120,150,180,210,240,270,300,330,360,390,420,450,480,510,540,570,600,630,660,690,720,750,780,810,840,870,900,930,960,990,1020,1050,1080,1110,1140,1170,1200,1230,1260,1290,1320,1350,1380,1410,1440,1470,1500,1530,1560,1590,1620,1650,1680,1710,1740,1770,1800,1830,1860,1890,1920,1950,1980,2010,2040,2070,2100,2130,68,203,332,341,465,616,756,806,944,1119,1268,1606,1901,1967,2083,2132,1483,1676" "$PROPS"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emasproperti-test
+          path: out/emasproperti/frames-test
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emasproperti-probes
+          path: out/emasproperti/probes
+          retention-days: 5
+
+  # ---- Mode full: 13 job paralel, 2133 frame (0..2132), dua gelombang ----
+  # chunk_set waves keep peak artifact storage down (2K frames total ~770 MB).
+  # 'all' runs every chunk (fine for 1080p on this PUBLIC repo).
+  # Dua job (a/b), bukan satu matrix dengan job-level `if`: konteks `matrix`
+  # TIDAK tersedia di job-level `if` (dispatch 422). Langkah render dibagi
+  # lewat YAML anchor &render_steps / *render_steps.
+  render_a:
+    if: inputs.mode == 'full' && (inputs.chunk_set == 'all' || inputs.chunk_set == 'a')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: "c01"
+            range: "0-163"
+          - chunk: "c02"
+            range: "164-327"
+          - chunk: "c03"
+            range: "328-491"
+          - chunk: "c04"
+            range: "492-655"
+          - chunk: "c05"
+            range: "656-819"
+          - chunk: "c06"
+            range: "820-983"
+          - chunk: "c07"
+            range: "984-1147"
+    steps: &render_steps
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(ls node_modules/.remotion/chrome-headless-shell/*/linux64/chrome-headless-shell-linux64/chrome-headless-shell | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render frames ${{ matrix.chunk }} (${{ matrix.range }})
+        env:
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: |
+          PROPS='{}'
+          if [ "${{ inputs.dpr }}" = "0.5" ]; then PROPS='{"post":{"dpr":0.5}}'; fi
+          echo "props: $PROPS scale: ${{ inputs.scale }}"
+          node scripts/render-frames-emasproperti.mjs out/emasproperti/frames-${{ matrix.chunk }} "${{ matrix.range }}" "$PROPS" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emasproperti-${{ matrix.chunk }}
+          path: out/emasproperti/frames-${{ matrix.chunk }}
+          retention-days: 5
+
+  render_b:
+    if: inputs.mode == 'full' && (inputs.chunk_set == 'all' || inputs.chunk_set == 'b')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: "c08"
+            range: "1148-1311"
+          - chunk: "c09"
+            range: "1312-1475"
+          - chunk: "c10"
+            range: "1476-1639"
+          - chunk: "c11"
+            range: "1640-1803"
+          - chunk: "c12"
+            range: "1804-1967"
+          - chunk: "c13"
+            range: "1968-2132"
+    steps: *render_steps
