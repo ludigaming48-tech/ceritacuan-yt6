@@ -7,6 +7,7 @@ import { FomoShort, FOMO_FRAMES } from "./videos/fomo/Fomo";
 import { Saham2Short, SAHAM2_FRAMES } from "./videos/saham2/Saham2";
 import { DepositoShort, DEPOSITO_FRAMES } from "./videos/deposito/Deposito";
 import { BankRunShort, BANKRUN_FRAMES } from "./videos/bankrun/BankRun";
+import { JualPanikShort, JUALPANIK_FRAMES } from "./videos/jualpanik/JualPanik";
 export const Root: React.FC = () => (
   <>
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
@@ -16,5 +17,6 @@ export const Root: React.FC = () => (
     <Composition id="Saham2Short" component={Saham2Short} durationInFrames={SAHAM2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DepositoShort" component={DepositoShort} durationInFrames={DEPOSITO_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BankRunShort" component={BankRunShort} durationInFrames={BANKRUN_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="JualPanikShort" component={JualPanikShort} durationInFrames={JUALPANIK_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
