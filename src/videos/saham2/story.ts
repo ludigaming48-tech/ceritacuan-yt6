@@ -161,7 +161,7 @@ const S6a = (f: number) => dolly([0.5, 2.6, 14], [2, 2.0, 3], pushK(f, 657, 0.00
 const S6b = (f: number) => dolly([2.5, 1.9, 9.5], [2.5, 1.5, 6], pushK(f, 730, 0.002), { fov: 30 });
 // shot 7 (golden REVEAL): investor + scale MS -> CU scale tipping
 const S7a = (f: number) => dolly([0, 2.6, 20], [0, 1.5, 4], pushK(f, 808, 0.002), { fov: 46 });
-const S7b = (f: number) => dolly([0, 2.0, 13], [-0.5, 1.3, 3.5], pushK(f, 880, 0.002), { fov: 42 }); // v1.3: fov 36->42 — piringan kanan timbangan butuh half-width ≥2,12 m di 10 m (f933 v1.2 masih terpotong karena push-in)
+const S7b = (f: number) => dolly([0, 2.0, 13], [-0.2, 1.3, 3.5], pushK(f, 880, 0.002), { fov: 42 }); // v1.4: look -0.5->-0.2 — jendela geser kanan 0,3 m: piringan kanan (x 0,68..1,52) masuk, Investor (-1,5..-0,9) tetap di dalam
 // shot 8 (night 24/7): trader + spinning clock MS -> CU spinning hands
 const S8a = (f: number) => dolly([2.5, 2.4, 11], [1.5, 2.2, 1], pushK(f, 934, 0.002), { fov: 40 });
 const S8b = (f: number) => dolly([0, 3.4, 7], [0, 3.5, -1], pushK(f, 1010, 0.002), { fov: 32 });
