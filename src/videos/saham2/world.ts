@@ -154,6 +154,38 @@ const boardArbTex = () => ctex("boardArb", 512, 256, (g) => {
   g.fillStyle = "#ffffff"; g.font = "bold 110px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText("ARB 7%", 256, 132);
 });
+// paving medallion (v3 X4): variegated tile rings — terracotta / ochre / teal / cream /
+// rose / olive — the biggest flat area in the day wide shots; hue variety WITHOUT
+// touching global saturation. Sits flat on the plaza under the characters.
+const medallionTex = () => ctex("medallionSaham", 1024, 1024, (g, r) => {
+  g.clearRect(0, 0, 1024, 1024);
+  const rings = ["#c96a3f", "#d9a441", "#3f8a7a", "#e8dcc0", "#a34a5a", "#7a9a4a"];
+  for (let i = 5; i >= 0; i--) {
+    g.beginPath(); g.arc(512, 512, 512 - i * 82, 0, Math.PI * 2);
+    g.fillStyle = rings[i % rings.length]; g.fill();
+  }
+  // radial spokes, alternating cream / dark, + speckles so no ring reads flat
+  for (let k = 0; k < 24; k++) {
+    const a = (k / 24) * Math.PI * 2;
+    g.save(); g.translate(512, 512); g.rotate(a);
+    g.fillStyle = k % 2 ? "rgba(232,220,192,0.5)" : "rgba(60,40,30,0.35)";
+    g.fillRect(0, -6, 500, 12); g.restore();
+  }
+  for (let i = 0; i < 500; i++) {
+    g.fillStyle = r() > 0.5 ? "rgba(255,245,220,0.25)" : "rgba(60,40,30,0.2)";
+    g.beginPath(); g.arc(r() * 1024, r() * 1024, 2 + r() * 4, 0, Math.PI * 2); g.fill();
+  }
+});
+// flower-bed carpet (v3 X4): dense multicolour dots on green — garden foreground strips
+const flowerBedTex = () => ctex("flowerBedSaham", 512, 128, (g, r) => {
+  g.fillStyle = "#4a7a34"; g.fillRect(0, 0, 512, 128);
+  const cols = ["#c0353a", "#ffd60a", "#f7f2df", "#e88bb0", "#ff8c42", "#7a5ac9"];
+  for (let i = 0; i < 220; i++) {
+    g.fillStyle = cols[Math.floor(r() * cols.length)];
+    g.beginPath(); g.arc(r() * 512, 10 + r() * 108, 3 + r() * 5, 0, Math.PI * 2); g.fill();
+  }
+});
+// (bunting DIHAPUS 8 Des — menghalangi S7a/S14a/S15a; lihat gardenSet)
 
 type Mats = Record<string, THREE.Material>;
 const NIGHT_CLOUD = { lit: "#8fa3cc", mid: "#5a6d9c", shade: "#2c3a5e" };
@@ -270,7 +302,11 @@ export class Saham2World {
     M.gold = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.8, 0.6) });
     M.goldBright = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 2.2, 0.9) });
     M.nodeGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 1.6, 2.4) });
+    M.nodeGlow2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.9, 2.2, 1.2) }); // green node
+    M.nodeGlow3 = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, 0.5) }); // gold node
     M.windowGlow = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.2, 0.6) });
+    M.windowGlow2 = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.7, 1.8, 2.2) }); // cyan window
+    M.windowGlow3 = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.0, 1.3) }); // rose window
     // v1.3 (B3 — penyebab tepi v1.2 cuma 1,11%): repeat LAMA stoneDark/cobble = 7
     // di atas bidang 220 m -> 1 tile ~31 m, 1 batu ~9 m lebar = praktis DATAR
     // pada skala frame. stoneDark/cobble 7 -> 28 (tile ~7,9 m, batu ~2,2 m),
@@ -313,6 +349,25 @@ export class Saham2World {
         const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.facade);
         b.position.set(x, h / 2, z); b.castShadow = true; this.daySet.add(b);
       }
+      // v3 X4: paving medallion — variegated tile rings under the characters, the
+      // biggest flat hue area in the day wide shots (S2/S4/S5/S6/S13a)
+      const med = new THREE.Mesh(new THREE.CircleGeometry(6, 48),
+        new THREE.MeshLambertMaterial({ map: medallionTex() }));
+      med.rotation.x = -Math.PI / 2; med.position.set(0, 0.02, 4); med.receiveShadow = true;
+      this.daySet.add(med);
+      // v3 X4 (§2 butir 2): 4 tiang panji warna (merah/hijau/emas/biru) di tepi
+      // belakang plaza (z=-4) — hue di wide siang S2/S4/S5/S6/S13a; di belakang
+      // papan (z=-2) sehingga bendera (y 4,45–5,35) tampil di atas papan
+      // melawan langit; jauh dari karakter (±2,5, z 6) dan dari semua papan.
+      const poleCols = ["#c0353a", "#2e9e5b", "#ffd60a", "#2b6fd6"];
+      for (const [pi, px] of [-4.5, -1.5, 1.5, 4.5].entries()) {
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 5.5, 8),
+          new THREE.MeshLambertMaterial({ color: "#4a3f35" }));
+        pole.position.set(px, 2.75, -4); this.daySet.add(pole);
+        const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.9),
+          new THREE.MeshBasicMaterial({ color: poleCols[pi], side: THREE.DoubleSide }));
+        flag.position.set(px + 0.68, 4.9, -4); this.daySet.add(flag);
+      }
     }
     R.add(this.daySet);
 
@@ -325,19 +380,22 @@ export class Saham2World {
         [-38, -34, 9, 20, 9], [-24, -42, 11, 26, 10], [-8, -36, 8, 15, 8], [6, -44, 12, 24, 11],
         [24, -34, 9, 17, 9], [38, -42, 10, 22, 10], [-48, -44, 8, 13, 8], [48, -32, 8, 14, 8],
       ];
-      for (const [x, z, w, h, d] of skyline) {
+      for (const [bi, [x, z, w, h, d]] of skyline.entries()) {
         const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.nightBox);
         b.position.set(x, h / 2, z); this.nightSet.add(b);
         for (let k = 0; k < 3; k++) {
-          const win = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.2), M.windowGlow);
+          // v3 X4: windows in 3 hues (gold / cyan / rose) instead of 1 — hue variety at night
+          const winMat = [M.windowGlow, M.windowGlow2, M.windowGlow3][(k + bi) % 3];
+          const win = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.2), winMat);
           win.position.set(x - w / 4 + (k % 2) * w / 2, 3 + k * 4, z + d / 2 + 0.05);
           this.nightSet.add(win);
         }
       }
       // node cubes + connecting lines (S5)
       const nodes: V3[] = [[2, 5, -8], [8, 7, -12], [-2, 8, -14], [12, 4, -6], [5, 9, -18], [-6, 6, -10], [16, 8, -14], [0, 4, -4]];
-      for (const [x, y, z] of nodes) {
-        const c = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), M.nodeGlow);
+      for (const [ni, [x, y, z]] of nodes.entries()) {
+        // v3 X4: nodes in 3 hues (cyan / green / gold)
+        const c = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.7), [M.nodeGlow, M.nodeGlow2, M.nodeGlow3][ni % 3]);
         c.position.set(x, y, z); this.nightSet.add(c);
       }
       const links: [number, number][] = [[0, 1], [1, 2], [2, 4], [4, 6], [6, 7], [7, 3], [3, 0], [1, 5], [5, 2]];
@@ -377,6 +435,15 @@ export class Saham2World {
       this.coinDisc.add(rim);
       this.coinDisc.position.set(COIN_AT[0], COIN_AT[1], COIN_AT[2]);
       this.coinGroup.add(this.coinDisc);
+      // v3 X4: scattered gold coins at the monument foot (S12) — warm hue + luminance
+      // on the dark night ground; clear of the Trader's S12a spot (10,0,-4)
+      const cr = rng(23);
+      for (let i = 0; i < 10; i++) {
+        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.07, 16), M.goldBright);
+        c.position.set(COIN_AT[0] - 3 + cr() * 6, 0.04, COIN_AT[2] + 4 + cr() * 4);
+        c.rotation.y = cr() * Math.PI;
+        this.coinGroup.add(c);
+      }
     }
     R.add(this.coinGroup);
 
@@ -407,15 +474,29 @@ export class Saham2World {
       if (tree) { tree.position.set(GARDEN_TREE[0], 0, GARDEN_TREE[2]); this.gardenSet.add(tree); }
       const flowerCols = ["#c0353a", "#ffd60a", "#f7f2df", "#e88bb0", "#ff8c42"];
       const fr = rng(11);
-      for (let i = 0; i < 12; i++) {
-        const x = -11 + fr() * 20, z = -5 + fr() * 18;
+      for (let i = 0; i < 36; i++) { // v3 X4: 12 -> 36 flowers, 5 hues
+        let x = -11 + fr() * 20, z = -5 + fr() * 18;
+        // keep-out (8 Des, staging): #12/#30 menutupi sertifikat di S10b/S14b —
+        // pindah ke balik badan Trader (tersembunyi dari kamera S10b/S14b);
+        // fr() tetap dipanggil 2×/bunga, posisi bunga lain TIDAK berubah
+        if (i === 11) { x = 2.40; z = 6.13; }
+        if (i === 29) { x = 1.92; z = 7.73; }
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 5),
           new THREE.MeshLambertMaterial({ color: "#3a7a3a" }));
         stem.position.set(x, 0.25, z); this.gardenSet.add(stem);
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6),
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6),
           new THREE.MeshBasicMaterial({ color: flowerCols[i % flowerCols.length] }));
         head.position.set(x, 0.55, z); this.gardenSet.add(head);
       }
+      // v3 X4: flower-bed carpets along the front fence (foreground hue in S7/S14/S15 wides)
+      for (const x of [-8, 0, 8]) {
+        const bed = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.14, 1.1),
+          new THREE.MeshLambertMaterial({ map: flowerBedTex() }));
+        bed.position.set(x, 0.07, 14); bed.receiveShadow = true; this.gardenSet.add(bed);
+      }
+      // v3 X4: bunting DIHAPUS (8 Des, staging): bidang 26×2,4 m di z=15.5 tepat di
+      // antara kamera S7a/S14a/S15a (di luar pagar, z 18-20) dan karakter — 2 bendera
+      // raksasa menutupi ~50% frame f820, karakter hanya kepalanya terlihat.
       // wild forest (dense Kenney trees) around FOREST_AT
       const forestKinds = ["tree_detailed", "tree_cone", "tree_fat", "tree_oak"];
       const forestSpots: [number, number][] = [[10, -8], [14, -10], [18, -6], [22, -2], [12, 2], [16, 6], [20, 10], [24, 4], [10, 12], [14, 14], [18, 12], [22, 14]];
@@ -593,8 +674,13 @@ export class Saham2World {
     cam.layers.enable(NOINK);
     // ---- light rig: camera-relative sun frozen per shot, two-tone uniforms, shadow fit ----
     const K = LOOK[light], sunDir = this.shotSun(id, s, L);
-    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
-    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground);
+    // v3 X4 (KECERAHAN, bukan saturasi): lift malam/dusk SAHAM2 saja — frame malam v1.3
+    // lum 35-85 + colorful 34-65; hemi 0,30->0,42 dan sunI 1,2->1,7 (night) supaya
+    // lum_mean ≥120 tercapai di lebih banyak frame malam + rentang luminansi naik.
+    const nightLift = light === "night" ? 1.4 : light === "dusk" ? 1.15 : 1;
+    this.hemi.intensity = L.hemiI * nightLift;
+    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI * nightLift;
     const Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 95);
     this.sun.position.copy(focus).addScaledVector(sunDir, 220); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;

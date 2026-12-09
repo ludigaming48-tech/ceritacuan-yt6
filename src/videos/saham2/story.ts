@@ -54,12 +54,22 @@ export const FOREGROUND: { a: number; b: number; kit: string; pos: V3; s?: numbe
 
 /** hook coin: scale 0 -> 1 + rises out of the phone, f0-100 ("tidur" f85-98) */
 export const hookCoinK = (f: number) => smooth((f - 0) / 100);
-/** coin monument height: 6 m, EXCEPT S12 it FALLS 6 -> 0.5 m f1551-1580 (crypto falls at midnight) */
-export const coinY = (f: number) => 6 - 5.5 * smooth((f - 1551) / 29);
+/** coin monument height: 6 m, EXCEPT S12 it FALLS 6 -> 0.5 m f1551-1580 (crypto falls at midnight),
+ *  then BOUNCES 0.5 -> 0.9 -> 0.5 f1580-1609 (v3: beat jatuh kedua, Trader meraih ke bawah) */
+export const coinY = (f: number) => {
+  if (f < 1580) return 6 - 5.5 * smooth((f - 1551) / 29);
+  const b = (f - 1580) / 29;
+  return 0.5 + 0.4 * Math.sin(Math.PI * Math.min(1, b)) * (1 - b * 0.5);
+};
 /** coin fall offset (z drift while falling, S12) */
 export const coinFallK = (f: number) => smooth((f - 1551) / 29);
-/** ARB barrier bar height: 1.2 m, FALLS to 0.15 m on "jatuh" f1401-1425 (S11 climax) */
-export const barrierY = (f: number) => 1.2 - 1.05 * smooth((f - 1401) / 24);
+/** ARB barrier bar height: 1.2 m, FALLS to 0.15 m on "jatuh" f1401-1425 (S11 climax),
+ *  then BOUNCES 0.15 -> 0.35 -> 0.15 f1425-1450 (v3: palang mental sekali sebelum diam) */
+export const barrierY = (f: number) => {
+  if (f < 1425) return 1.2 - 1.05 * smooth((f - 1401) / 24);
+  const b = (f - 1425) / 25;
+  return 0.15 + 0.2 * Math.sin(Math.PI * Math.min(1, b)) * (1 - b);
+};
 /** exchange gate panel: 0 = open, 1 = closed (Investor closes it f60-120, S1) */
 export const gateK = (f: number) => smooth((f - 60) / 60);
 /** scale beam tilt (rad): tips toward the "aturan" side on the reveal f860-900 */
@@ -173,7 +183,7 @@ const S10a = (f: number) => dolly([2.5, 2.2, 12], [2.5, 1.2, 4.5], pushK(f, 1205
 const S10b = (f: number) => dolly([2.5, 2.0, 11], [2.5, 1.6, 6], pushK(f, 1270, 0.0015), { fov: 36 }); // v1.2: mundur 1 m + fov 36 — papan LOT utuh di frame
 // shot 11 (dusk CLIMAX): wide barrier + both characters -> CU falling bar
 const S11a = (f: number) => dolly([-6, 3.5, 12], [-6, 1.5, -5], pushK(f, 1327, 0.0018), { fov: 48 });
-const S11b = (f: number) => dolly([-6, 3.0, 10], [-6, 1.0, -5], pushK(f, 1425, 0.002), { fov: 44 });
+const S11b = (f: number) => dolly([-6, 3.0, 10], [-6, 1.0, -5], pushK(f, 1425, 0.0005), { fov: 48 }); // v3.1: pushK 0.002->0.0005 + fov 44->48 — STILL-01 f1470 GAGAL: push-in menang atas step-back z -0,8, Trader ~40% + Investor ~35% terpotong setengah di tepi (lebar setengah frame fov44 2,66 m vs x -8,6/-3,4); fov 48 = S11a, margin ~0,6 m, push tetap ada (0,33 m)
 // shot 12 (night): trader bends for the fallen phone, coin monument drops -> CU dark phone
 const S12a = (f: number) => dolly([7, 2.5, 4], [11, 2.5, -6], pushK(f, 1497, 0.0018), { fov: 44 });
 const S12b = (f: number) => dolly([10, 1.9, -0.5], [10, 1.1, -4], pushK(f, 1560, 0.002), { fov: 30 });
